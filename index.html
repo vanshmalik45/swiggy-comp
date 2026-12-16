@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swiggy Campus Pulse prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F4F1,#111215);--card:light-dark(#fff,#1A1C20);--ink:light-dark(#1B1E24,#ECEAE6);--mute:light-dark(#686C73,#A0A4AA);--line:light-dark(#E7E2DB,#2B2E34);--or:#FC8019;--ordk:light-dark(#C75A00,#FF9A45);--orbg:light-dark(#FFF1E4,#36220F);--ok:light-dark(#0B7A4F,#4CC38A);--okbg:light-dark(#E5F5EC,#12301F);--warn:light-dark(#9A5B00,#F2B44C);--warnbg:light-dark(#FFF4DC,#33270F);--bad:light-dark(#C62F21,#FF7A6B);--badbg:light-dark(#FDE9E6,#3A1916);--info:light-dark(#1F5FA8,#7DB3F0);--infobg:light-dark(#E8F0FB,#16243A);--chip:light-dark(#F1EEE9,#24272C);--dark:#1B1E24}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:800;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.scroll{overflow-x:auto}
+svg.lucide{width:18px;height:18px;stroke-width:2;flex:none;vertical-align:-3px}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+header.top{position:sticky;top:0;z-index:20;background:var(--dark);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand b{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.brand .dot{width:28px;height:28px;border-radius:8px;background:var(--or);display:grid;place-items:center}
+.brand small{color:#B9BCC2;font-size:12px;display:block;line-height:1.1}
+.demo-tag{font-size:12px;font-weight:700;background:#33363D;color:#FFC796;padding:4px 10px;border-radius:99px}
+.seg{display:flex;background:#2B2E35;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:#C9CCD1;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:600;font-size:13px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--or);color:#1B1E24}
+.top select{background:#2B2E35;border:1px solid #3A3D44;color:#fff;border-radius:10px;padding:7px 10px;min-height:38px}
+.top .ghost{background:none;border:1px solid #3A3D44;color:#E4E6EA;border-radius:10px;padding:7px 10px;cursor:pointer;min-height:38px;display:flex;gap:6px;align-items:center;font-size:13px}
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 58px)}
+nav.side{border-right:1px solid var(--line);background:var(--card);padding:18px 12px;position:sticky;top:58px;height:calc(100vh - 58px);overflow:auto}
+nav.side p{font-size:12px;color:var(--mute);margin:0 10px 8px;font-weight:600}
+nav.side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;margin-bottom:2px}
+nav.side a:hover{background:var(--chip)}
+nav.side a[aria-current=page]{background:var(--orbg);color:var(--ordk)}
+nav.side .foot{margin-top:24px;padding:12px;border-radius:12px;background:var(--chip);font-size:12.5px;color:var(--mute)}
+main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1280px;width:100%}
+@media(max-width:900px){.shell{grid-template-columns:1fr}nav.side{position:static;height:auto;display:flex;gap:4px;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line)}nav.side p,nav.side .foot{display:none}nav.side a{flex:none;white-space:nowrap;padding:8px 12px;font-size:14px}header.top{padding:10px 14px}.brand small{display:none}}
+</style>
+<header class="top">
+  <div class="brand"><span class="dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#1B1E24" stroke-width="3" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span><span><b>Campus Pulse <span style="color:#FC8019">for Swiggy</span></b><small>A campus concept · Food for Thought 2.0</small></span>
+  <img id="logo" src="assets/swiggy-logo.png" alt="Swiggy logo" style="height:34px;width:auto;margin-left:8px;border-radius:6px"></div>
+  <span class="demo-tag">Demo environment</span>
+  <div class="seg" role="group" aria-label="Demo role">
+    <button data-act="role" data-v="concept" id="r-concept">Concept</button>
+    <button data-act="role" data-v="student" id="r-student">Student</button>
+    <button data-act="role" data-v="partner" id="r-partner">Restaurant</button>
+    <button data-act="role" data-v="ops" id="r-ops">Swiggy Ops</button>
+  </div>
+  <label><span class="sr" style="position:absolute;left:-9999px">Campus</span><select id="campus" aria-label="Campus"><option>North Campus</option><option>South Campus</option></select></label>
+  <button class="ghost" data-act="notes"><i data-lucide="info"></i>Demo notes</button>
+  <button class="ghost" data-act="reset"><i data-lucide="rotate-ccw"></i>Reset</button>
+</header>
+
+<style>
+.ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.ph h1{font-size:clamp(26px,3.2vw,36px)}
+.ph p{margin:6px 0 0;color:var(--mute);max-width:640px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h3{font-size:16px;margin-bottom:10px;display:flex;gap:8px;align-items:center}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid transparent;background:var(--or);color:#1B1E24;font-weight:700;border-radius:10px;padding:9px 15px;min-height:42px;cursor:pointer;text-decoration:none;font-size:14px}
+.btn:hover{filter:brightness(.96)}
+.btn.sec{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--card)}
+.btn.sm{min-height:36px;padding:6px 11px;font-size:13px}
+.btn.link{background:none;border:0;color:var(--ordk);padding:6px 4px;min-height:36px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+.btn.danger{background:var(--badbg);color:var(--bad)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--chip);color:var(--mute);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.info{background:var(--infobg);color:var(--info)}.pill.or{background:var(--orbg);color:var(--ordk)}
+.mute{color:var(--mute)}.small{font-size:13px}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--or);border-radius:99px}
+.bar.ok i{background:var(--ok)}
+.kpi .v{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+.kpi .l{color:var(--mute);font-size:13px;font-weight:600}
+.kpi .d{font-size:12.5px;font-weight:700;margin-top:2px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.note{font-size:12.5px;color:var(--mute);display:flex;gap:6px;align-items:flex-start;margin-top:10px}
+.note svg.lucide{width:14px;height:14px;margin-top:2px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters input,.filters select,.f input,.f select,.f textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-height:42px;font-size:16px}
+.filters input{flex:1 1 220px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12.5px;color:var(--mute);font-weight:700;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{background:none;border:0;padding:0;font-weight:700;color:inherit;cursor:pointer;display:inline-flex;gap:3px;align-items:center}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:36px 16px;color:var(--mute)}
+.empty svg.lucide{width:28px;height:28px;margin-bottom:6px}
+.list{display:grid;gap:10px}
+.li{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.li .ico{width:36px;height:36px;border-radius:10px;background:var(--orbg);color:var(--ordk);display:grid;place-items:center;flex:none}
+.li .grow{flex:1}
+.li b{display:block}
+.ins .li b{display:inline}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:10px}.mgrid span{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;background:#ffffff22}.mgrid span.on{background:#fff;color:#0F5C45}
+.demo-line{font-size:12px;color:var(--mute);display:inline-flex;gap:5px;align-items:center}
+.demo-line svg.lucide{width:13px;height:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td.n{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;white-space:normal;color:var(--mute);font-size:12px;font-weight:600}.stack td:empty{display:none}}
+</style>
+<div class="shell">
+  <nav class="side" id="nav" aria-label="Sections"></nav>
+  <main id="main" tabindex="-1"><p class="mute">Loading Campus Pulse…</p></main>
+</div>
+
+<style>
+.dcard{display:flex;flex-direction:column;gap:10px}
+.dcard .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.pill{white-space:normal}td .pill{white-space:nowrap}
+.dcard h3{margin:0;font-size:17px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.meta span{display:inline-flex;gap:5px;align-items:center}
+.meta svg.lucide{width:14px;height:14px}
+.offerbox{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:13px}
+.hero{background:var(--dark);color:#fff;border-radius:18px;padding:clamp(20px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-bottom:18px;border:0}
+.hero h1{font-size:clamp(28px,3.6vw,42px)}
+.hero p{color:#C3C6CB}
+.hero .mute{color:#A8ACB2}
+.pulse{display:grid;gap:8px}
+.pulse .slot{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:13px}
+.pulse .slot .b{height:26px;border-radius:7px;background:#2D3038;overflow:hidden;position:relative}
+.pulse .slot .b i{position:absolute;inset:0 auto 0 0;background:var(--or)}
+.pulse .slot .b span{position:relative;padding:0 9px;line-height:26px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;text-shadow:0 1px 2px #0006}
+.pulse .slot .b.hid i{background:#3A3D44}
+@media(max-width:800px){.hero{grid-template-columns:1fr}}
+.modal{position:fixed;inset:0;background:#0009;z-index:50;display:grid;place-items:center;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--card);border-radius:16px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;border:1px solid var(--line)}
+.mbox header{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.mbox h2{font-size:19px}
+.mbody{padding:18px}
+.mbox footer{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.icon{background:none;border:0;cursor:pointer;width:40px;height:40px;border-radius:10px;display:grid;place-items:center}
+.icon:hover{background:var(--chip)}
+.f{display:grid;gap:14px}
+.f label{display:grid;gap:5px;font-weight:600;font-size:13.5px}
+.f .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:14px}
+.f textarea{min-height:84px;resize:vertical}
+.f .chk{display:flex;gap:8px;align-items:center;font-weight:500}
+.f .chk input{width:20px;height:20px;min-height:0}
+.err{color:var(--bad);font-size:13px;font-weight:600}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;font-size:14px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px #0004;max-width:calc(100% - 32px)}
+.toast svg.lucide{color:var(--or)}
+</style>
+<div class="modal" id="modal" hidden></div>
+<div id="toastbox" aria-live="polite"></div>
+
+<style>
+.wrapwrap{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:960px){.wrapwrap{grid-template-columns:1fr}}
+.story{position:relative;border-radius:22px;overflow:hidden;background:var(--dark)}
+.prog{position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px;z-index:3}
+.prog i{flex:1;height:3px;border-radius:3px;background:#fff5}
+.prog i.on{background:#fff}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.slides::-webkit-scrollbar{display:none}
+.sl{flex:0 0 100%;scroll-snap-align:start;min-height:600px;padding:46px 28px 28px;display:flex;flex-direction:column;gap:14px;position:relative}
+.sl .k{font-size:14px;font-weight:700;opacity:.8}
+.sl .big{font-size:clamp(54px,9vw,84px);font-weight:800;line-height:.95;letter-spacing:-.04em}
+.sl h2{font-size:clamp(30px,5vw,40px);line-height:1.02;letter-spacing:-.03em}
+.sl p{margin:0;font-size:16px;opacity:.9}
+.sl .end{margin-top:auto}
+.sl .hb{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;align-items:end;height:170px;margin-top:8px}
+.sl .hb div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:11.5px;font-weight:700}
+.sl .hb i{width:100%;border-radius:8px 8px 3px 3px;background:currentColor;opacity:.35}
+.sl .hb i.pk{opacity:1}
+.sl .rank{display:grid;gap:8px}
+.sl .rank div{display:flex;justify-content:space-between;font-weight:700;font-size:17px;border-top:1px solid currentColor;padding-top:8px;opacity:.92}
+.plate{width:min(240px,70%);aspect-ratio:1;border-radius:50%;margin:8px auto;position:relative}
+.sctrl{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}
+.dots{display:flex;gap:6px}
+.dots button{width:10px;height:10px;border-radius:50%;border:0;background:var(--line);cursor:pointer;padding:0}
+.dots button[aria-current=true]{background:var(--or);width:24px;border-radius:6px}
+.rules li{margin-bottom:6px}
+.chk-ok{color:var(--ok);font-weight:700}.chk-no{color:var(--mute)}
+details.how summary{cursor:pointer;font-weight:700;padding:8px 0}
+</style>
+
+<style>
+.chart{width:100%;height:220px;display:block}
+.hours{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;align-items:end;height:150px}
+.hours div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;gap:4px;align-items:center;font-size:10.5px;color:var(--mute)}
+.hours i{width:100%;background:var(--or);border-radius:5px 5px 2px 2px;opacity:.85}
+.hours i.pk{opacity:1;background:var(--ordk)}
+.ins{display:grid;gap:10px}
+.ins .li{align-items:flex-start}
+.ins .rule{font-size:12px;color:var(--mute);margin-top:4px}
+.split{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--chip);width:110px}
+.split i{background:var(--ok)}.split b{background:var(--or)}
+.heat td{text-align:center;font-weight:700;border:2px solid var(--card);border-radius:8px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.plan{display:flex;flex-direction:column;gap:12px}
+.plan.sel{border:2px solid var(--or)}
+.plan .price{font-size:30px;font-weight:800}
+.plan ul{padding-left:18px;margin:0;display:grid;gap:6px;font-size:14px}
+.meter{height:14px;border-radius:99px;background:linear-gradient(90deg,#1FA36B 0%,#1FA36B 33%,#F2B33D 33%,#F2B33D 66%,#E0483A 66%);position:relative;margin:18px 0 8px}
+.meter .mk{position:absolute;top:-7px;width:4px;height:28px;background:var(--ink);border-radius:3px;transform:translateX(-50%)}
+.meter-l{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.tl{border-left:2px solid var(--line);padding-left:14px;display:grid;gap:10px;margin:8px 0 4px 6px}
+.tl div{position:relative;font-size:13.5px}
+.tl div::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--or)}
+.bitem{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.bitem:last-child{border-bottom:0}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:800}
+.part{border:1px solid var(--line);border-radius:12px;padding:12px}
+.pod-wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.pod-wrap{grid-template-columns:1fr}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:700;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.comp{display:grid;gap:8px;margin-bottom:14px}
+.comp h4{margin:0;font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.pitem{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:12px}
+.pitem .cd{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.cd.H{background:#B4421E}.cd.C{background:#1E6FA8}.cd.A{background:#4A4E57}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.steps div{border-top:3px solid var(--or);padding-top:10px}
+.steps b{display:block;margin-bottom:2px}
+.qr{width:180px;height:180px;margin:6px auto;display:block;background:#fff;padding:10px;border-radius:12px}
+.unlock{background:var(--okbg);color:var(--ok);border-radius:14px;padding:18px;text-align:center}
+.unlock .big{font-size:40px;font-weight:800;letter-spacing:.04em}
+.cx-hero{background:var(--dark);color:#fff;border-radius:20px;padding:clamp(22px,4vw,44px);display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:18px}
+.cx-hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.02}
+.cx-hero p{color:#C3C6CB;font-size:17px;max-width:620px}
+@media(max-width:860px){.cx-hero{grid-template-columns:1fr}}
+.mod{display:flex;flex-direction:column;gap:8px}
+.mod .ico{width:40px;height:40px;border-radius:11px;background:var(--orbg);color:var(--ordk);display:grid;place-items:center}
+.mod.new{border:2px solid var(--or)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flow span{background:var(--chip);padding:8px 12px;border-radius:10px;font-weight:700;font-size:14px}
+.flow i{color:var(--or);font-style:normal;font-weight:800}
+.mark{display:inline-flex;align-items:center}
+</style>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+{
+/* ---------- constants & demo data (all illustrative) ---------- */
+const KEY='campus-pulse-demo-v2';
+const SLOTS=['6–7 PM','7–8 PM','8–9 PM','9–10 PM','11 PM–12 AM'];
+const CATS=['Biryani','Street snacks','North Indian','Chinese','Café & drinks','Desserts','Momos','South Indian'];
+const MERCH=[
+ {id:'m1',name:'Bombay Bites Kitchen',area:'North & South Campus'},
+ {id:'m2',name:'Tandoor Tales',area:'North Campus'},
+ {id:'m3',name:'Midnight Maggi Co.',area:'North Campus'},
+ {id:'m4',name:'Chai & Crumbs',area:'North & South Campus'}];
+const ME={id:'u1',name:'Aarav'};
+const ITEMS=[
+ {id:'i1',name:'Vada pav combo',cat:'Snacks',price:79,cost:31,base:22,ad:.14,av:.99},
+ {id:'i2',name:'Paneer kathi roll',cat:'Rolls',price:149,cost:62,base:18,ad:.47,av:.97},
+ {id:'i3',name:'Masala Maggi',cat:'Snacks',price:89,cost:null,base:26,ad:.12,av:.98},
+ {id:'i4',name:'Cheese pav bhaji',cat:'Mains',price:169,cost:71,base:12,ad:.58,av:.95},
+ {id:'i5',name:'Cold coffee',cat:'Drinks',price:99,cost:28,base:15,ad:.21,av:.99},
+ {id:'i6',name:'Chicken frankie',cat:'Rolls',price:179,cost:null,base:9,ad:.63,av:.88},
+ {id:'i7',name:'Misal pav',cat:'Mains',price:129,cost:44,base:6,ad:.05,av:.99},
+ {id:'i8',name:'Brownie shake',cat:'Drinks',price:149,cost:null,base:4,ad:.3,av:.82}];
+const CAMPS=[
+ {id:'c1',name:'Late-night Maggi boost',type:'Search ads',status:'Active',spend:8400,ord:212,sales:19500,item:'Masala Maggi'},
+ {id:'c2',name:'Kathi roll carousel',type:'Carousel ads',status:'Active',spend:12600,ord:168,sales:25400,item:'Paneer kathi roll'},
+ {id:'c3',name:'Pav bhaji weekend',type:'Banner',status:'Ended',spend:9800,ord:74,sales:12900,item:'Cheese pav bhaji'},
+ {id:'c4',name:'Frankie flat ₹40 off',type:'Discount',status:'Ended',spend:15200,ord:190,sales:28100,item:'Chicken frankie'},
+ {id:'c5',name:'Cold coffee summer',type:'Search ads',status:'Paused',spend:4100,ord:61,sales:6100,item:'Cold coffee'}];
+const BITEMS=[
+ {id:'b1',m:'m3',name:'Masala Maggi',price:69},{id:'b2',m:'m3',name:'Cheese Maggi',price:89},{id:'b3',m:'m3',name:'Peri-peri fries',price:99},{id:'b4',m:'m3',name:'Egg Maggi',price:99},
+ {id:'b5',m:'m4',name:'Cutting chai (2)',price:40},{id:'b6',m:'m4',name:'Bun maska',price:45},{id:'b7',m:'m4',name:'Cold coffee',price:89},{id:'b8',m:'m4',name:'Choco lava cake',price:79}];
+const GROUPS={g1:{name:'Midnight Maggi Co. only',m:['m3']},g2:{name:'Snack Run pair: Midnight Maggi Co. + Chai & Crumbs',m:['m3','m4'],note:'Pre-approved pair that shares one pickup point'}};
+const BMIN=499, BFEE=40;
+const SIMS=[{name:'Riya',items:{b2:1,b7:1}},{name:'Kabir',items:{b3:2,b6:1}},{name:'Meher',items:{b1:2,b8:1}},{name:'Dev',items:{b4:1,b5:2}}];
+const PODITEMS={H:[['Veg dum biryani bowl','m2',129],['Paneer kathi roll','m1',139],['Masala Maggi cup','m3',79]],C:[['Cold coffee','m4',89],['Fresh fruit bowl','m4',69],['Mango lassi','m2',59]],A:[['Bun maska','m4',45],['Protein bar','m3',60],['Vada pav combo','m1',79]]};
+const COMP={H:['Hot compartment','flame','kept at 60°C or above'],C:['Chilled compartment','snowflake','kept at 5°C or below'],A:['Shelf compartment','package','room temperature']};
+function mkPod(id,name,campus,spot,st,sold,temp){const slots=[];let k=0;['H','C','A'].forEach(c=>PODITEMS[c].forEach(([n,m,pr],i)=>{slots.push({id:c+(i+1),c,item:n,m,price:pr,stock:st[k],cap:8,sold:sold[k]});k++}));return{id,name,campus,spot,temp,slots}}
+const PULSE={ // anonymised aggregates per slot, demo
+ 'North Campus':[['Cold coffee',34],['Paneer wrap',22],['Chole bhature',41],['Chicken biryani',57],['Maggi + cold coffee',88]],
+ 'South Campus':[['Samosa chaat',18],['Veg thali',8],['Momos',26],['Butter chicken bowl',31],['Brownie shake',6]]};
+const HEALTH=[
+ {m:'m1',av:96.2,so:4,prep:97.8,miss:3,res:5.1},{m:'m2',av:98.4,so:1,prep:95.1,miss:5,res:7.9},
+ {m:'m3',av:91.7,so:9,prep:98.6,miss:1,res:3.2},{m:'m4',av:99.1,so:0,prep:99.0,miss:2,res:4.4}];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const num=n=>Math.round(n).toLocaleString('en-IN');
+const pct=(n,d=0)=>(n*100).toFixed(d)+'%';
+const ic=n=>`<i data-lucide="${n}"></i>`;
+const M=id=>MERCH.find(m=>m.id===id)||{name:'Unknown'};
+const day=o=>{const d=new Date();d.setDate(d.getDate()+o);return d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'})};
+const when=t=>{const d=new Date(t);return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})};
+const uid=p=>p+Math.random().toString(36).slice(2,7);
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const LOGO=document.getElementById('logo')?.getAttribute('src')||'';
+const mark=(h=28)=>LOGO?`<img src="${LOGO}" alt="Swiggy" style="height:${h}px;width:auto;border-radius:${Math.round(h/5)}px;display:block">`:`<span style="width:${h}px;height:${h}px;border-radius:${Math.round(h/3.5)}px;background:#FC8019;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="${h*.58}" height="${h*.58}" fill="none" stroke="#1B1E24" stroke-width="3" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>`;
+const DEMO=`<span class="demo-line">${ic('flask-conical')}Demo data</span>`;
+
+/* ---------- seeded merchant history (180 days) ---------- */
+const MD=(()=>{const r=rng(11),out=[];for(let i=179;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const w=d.getDay();const f=(w===0||w===6?.8:1)*(1+.12*Math.sin(i/8))*(1+(179-i)/179*.18);const it=ITEMS.map(x=>{const o=Math.max(0,Math.round(x.base*f*(.75+.5*r())));return{o,a:Math.round(o*x.ad*(.8+.4*r()))}});const u=it.reduce((s,x)=>s+x.o,0);out.push({d,it,orders:Math.round(u/(1.22+.12*r())),rep:.36+.1*r(),fail:Math.round(u*.035*r())})}return out})();
+
+/* ---------- seeded student year (Wrapped) ---------- */
+const WR=(()=>{const r=rng(7);const R=[
+ ['Midnight Maggi Co.','Street snacks',['Cheese Maggi','Masala Maggi','Peri-peri fries'],30],['Bombay Bites Kitchen','Mumbai street food',['Paneer kathi roll','Vada pav combo','Cheese pav bhaji'],22],
+ ['Tandoor Tales','North Indian',['Chole bhature','Butter chicken bowl','Dal makhani rice'],16],['Biryani Junction','Biryani',['Hyderabadi chicken biryani','Veg dum biryani'],13],
+ ['Chai & Crumbs','Café',['Cold coffee','Bun maska'],10],['Wok Street','Chinese',['Hakka noodles','Chilli paneer'],8],['Dosa Point','South Indian',['Masala dosa'],5],
+ ['Slice Lab','Pizza',['Margherita slice'],5],['Momo Mafia','Tibetan',['Steamed momos'],4],['Shake Theory','Desserts',['Brownie shake'],3]];
+ const tw=R.reduce((s,x)=>s+x[3],0),mw=[1,1.1,1.2,1.3,.4,.3,.9,1.2,1.1,1.3,1.4,1.2],hrs=[[9,3],[13,10],[16,8],[19,16],[20,14],[21,12],[22,13],[23,16],[0,12],[1,7],[2,3]],hw=hrs.reduce((s,x)=>s+x[1],0),out=[];
+ const pick=(arr,w,tot)=>{let x=r()*tot;for(const a of arr){x-=w(a);if(x<=0)return a}return arr[arr.length-1]};
+ for(let m=0;m<12;m++){const n=Math.round(12*mw[m]*(.85+.3*r()));for(let k=0;k<n;k++){const rs=pick(R,a=>a[3],tw);const ds=rs[2];const dish=r()<.55?ds[0]:ds[Math.floor(r()*ds.length)];const h=pick(hrs,a=>a[1],hw)[0];const dd=1+Math.floor(r()*27);const dt=new Date(2026,m,dd,h);out.push({rest:rs[0],cui:rs[1],dish,h,m,dow:dt.getDay(),amt:Math.round(90+r()*230)})}}
+ return out})();
+function wrapStats(){const c=(k)=>{const t={};WR.forEach(o=>t[o[k]]=(t[o[k]]||0)+1);return Object.entries(t).sort((a,b)=>b[1]-a[1])};
+ const dishes=c('dish'),rests=c('rest'),cuis=c('cui');const months={};WR.forEach(o=>{(months[o.dish]=months[o.dish]||new Set()).add(o.m)});const comfort=Object.entries(months).sort((a,b)=>b[1].size-a[1].size||0)[0];
+ const B=[['Morning',h=>h>=6&&h<12],['Afternoon',h=>h>=12&&h<17],['Evening',h=>h>=17&&h<21],['Night',h=>h>=21],['Late night',h=>h<6]].map(([n,f])=>[n,WR.filter(o=>f(o.h)).length]);
+ const late=WR.filter(o=>o.h>=22||o.h<3).length/WR.length;const DW=['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];const dw=Array(7).fill(0);WR.forEach(o=>dw[o.dow]++);const mo=Array(12).fill(0);WR.forEach(o=>mo[o.m]++);
+ const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];const spend=WR.reduce((s,o)=>s+o.amt,0);
+ const topShare=dishes[0][1]/WR.length;const rules=[['Night Owl',`At least 35% of orders placed 10 PM–3 AM`,late>=.35,pct(late)],['Comfort-Order Loyalist',`One dish is at least 15% of all orders`,topShare>=.15,pct(topShare)],['Cuisine Explorer',`Ordered from 8 or more cuisines`,cuis.length>=8,cuis.length+' cuisines']];
+ const label=(rules.find(x=>x[2])||['Balanced Regular'])[0];
+ return{n:WR.length,dishes,rests,cuis,comfort:[comfort[0],comfort[1].size,[...comfort[1]]],B,late,bestDay:DW[dw.indexOf(Math.max(...dw))],bestMonth:MN[mo.indexOf(Math.max(...mo))],spend,rules,label,peak:B.slice().sort((a,b)=>b[1]-a[1])[0][0]}}
+
+/* ---------- state ---------- */
+function seed(){const now=Date.now(),h=3600e3;return{v:2,campus:'North Campus',route:'x-concept',podSel:'p1',notify:[],podOrders:[{pod:'p1',slot:'C1',item:'Cold coffee',price:89,code:'7316',door:'C1',t:now-20*h}],
+ pods:[mkPod('p1','Library Pod','North Campus','Central Library entrance',[5,3,6,7,2,6,8,4,5],[9,11,6,8,10,3,4,9,7],{H:64,C:4}),mkPod('p2','Hostel Block C Pod','North Campus','Block C common room',[2,0,4,6,5,3,7,6,1],[12,14,9,10,5,6,3,7,11],{H:58,C:4}),mkPod('p3','Academic Block Pod','South Campus','Academic Block lobby',[6,5,7,3,4,8,5,6,6],[5,7,4,9,6,2,6,3,5],{H:65,C:6})],range:30,plan:'basic',costs:{},wi:0,showSpend:false,
+ demands:[
+  {id:'d1',dish:'Hyderabadi chicken biryani',cat:'Biryani',qty:1,target:149,campus:'North Campus',day:1,slot:3,flex:false,note:'Exam week dinner, full plate please',others:30,mine:true,min:40,exp:2,by:'other'},
+  {id:'d2',dish:'Maggi + cold coffee combo',cat:'Street snacks',qty:1,target:99,campus:'North Campus',day:0,slot:4,flex:true,note:'Late-night study fuel',others:51,mine:true,min:40,exp:0,by:'other'},
+  {id:'d3',dish:'Paneer tikka wrap',cat:'North Indian',qty:1,target:120,campus:'North Campus',day:2,slot:1,flex:false,note:'',others:12,mine:false,min:30,exp:3,by:'other'},
+  {id:'d4',dish:'Steamed momos (8 pc)',cat:'Momos',qty:1,target:99,campus:'South Campus',day:1,slot:2,flex:false,note:'Veg and chicken both',others:26,mine:false,min:25,exp:2,by:'other'},
+  {id:'d5',dish:'Filter coffee + 2 idli',cat:'South Indian',qty:1,target:79,campus:'North Campus',day:3,slot:0,flex:true,note:'Before evening lab',others:9,mine:false,min:20,exp:4,by:'other'},
+  {id:'d6',dish:'Chole bhature',cat:'North Indian',qty:1,target:110,campus:'North Campus',day:1,slot:2,flex:false,note:'',others:44,mine:false,min:35,exp:1,by:'other'},
+  {id:'d7',dish:'Brownie bucket (share of 4)',cat:'Desserts',qty:4,target:240,campus:'South Campus',day:0,slot:3,flex:false,note:'Birthday drop',others:31,mine:false,min:25,exp:0,by:'other'},
+  {id:'d8',dish:'Margherita pizza slice ×2',cat:'Café & drinks',qty:1,target:129,campus:'North Campus',day:-1,slot:4,flex:false,note:'',others:38,mine:false,min:30,exp:-1,by:'other'}],
+ offers:[
+  {id:'o1',d:'d1',m:'m2',price:159,cap:50,sold:0,expH:12,cutoff:'8:30 PM',terms:'500 g serving with raita and salan. Free cancellation until cutoff.',status:'pending',reason:''},
+  {id:'o2',d:'d2',m:'m1',price:95,cap:60,sold:41,expH:6,cutoff:'10:30 PM',terms:'Masala Maggi + 300 ml cold coffee. Delivered to hostel gate pickup point.',status:'live',reason:'Pledges above threshold; price within target'},
+  {id:'o3',d:'d4',m:'m1',price:109,cap:30,sold:0,expH:24,cutoff:'7:30 PM',terms:'8 pc momos with red chutney. Veg or chicken choice at confirmation.',status:'pending',reason:''},
+  {id:'o4',d:'d6',m:'m2',price:115,cap:45,sold:0,expH:18,cutoff:'7:30 PM',terms:'2 bhature, chole, pickle and onion. Free cancellation until cutoff.',status:'approved',reason:'Meets target price and capacity rule'},
+  {id:'o5',d:'d7',m:'m4',price:229,cap:25,sold:25,expH:2,cutoff:'8:45 PM',terms:'Bucket of 8 brownies, serves 4.',status:'soldout',reason:'Approved'},
+  {id:'o6',d:'d8',m:'m3',price:119,cap:40,sold:18,expH:0,cutoff:'10:15 PM',terms:'Two slices, oregano and chilli flakes.',status:'expired',reason:'Approved'},
+  {id:'o7',d:'d3',m:'m3',price:99,cap:30,sold:0,expH:0,cutoff:'6:30 PM',terms:'Wrap with mint mayo.',status:'rejected',reason:'Midnight Maggi Co. is not listed for paneer items; offer outside merchant menu.'}],
+ orders:[{id:'r1',o:'o2',qty:1,t:now-5*h}],
+ basket:null,
+ pastBaskets:[{code:'NC-41QX',sub:612,people:4,status:'Delivered'},{code:'NC-8MZT',sub:548,people:3,status:'Delivered'},{code:'SC-2HFA',sub:731,people:5,status:'Delivered'}],
+ incidents:[
+  {id:'I-1047',d:-2,title:'Refund request flagged: wrong item (Paneer kathi roll)',party:'Not yet attributed',who:'You (demo student)',mine:true,evidence:'Photo uploaded; restaurant says correct item packed. No rider note.',status:'Awaiting evidence',next:'Add any extra evidence. A reviewer decides; nothing changes on your account meanwhile.',hrs:null,cside:'Pending, not counted',mside:'Pending, not counted'},
+  {id:'I-1043',d:-5,title:'Four refund requests in 30 days',party:'Customer pattern under review',who:'Customer #4821',evidence:'3 of 4 claims had no photo; 1 confirmed by rider note.',status:'Under human review',next:'Reviewer contacts customer with the four events listed. No restriction applied.',hrs:null,cside:'Counts only if review confirms misuse',mside:'Not counted'},
+  {id:'I-1045',d:-8,title:'Stockout cancellation: Chicken frankie',party:'Restaurant',who:'Bombay Bites Kitchen',evidence:'Item marked available while out of stock (kitchen log).',status:'Open',next:'Auto-mark item unavailable after 2 stockouts in a day (merchant setting).',hrs:null,cside:'Not counted',mside:'Counts toward availability'},
+  {id:'I-1042',d:-3,title:'Missing item: Cold coffee',party:'Restaurant',who:'Chai & Crumbs',evidence:'Packing checklist not scanned; customer photo of bag.',status:'Resolved',next:'Refund issued; merchant reminded of packing checklist.',hrs:3.5,cside:'Not counted',mside:'Counts toward accuracy'},
+  {id:'I-1044',d:-6,title:'Order cancelled after pickup',party:'Delivery operations',who:'Rider fleet, North zone',evidence:'Rider vehicle breakdown logged at 9:42 PM.',status:'Resolved',next:'Re-dispatched; customer refunded delivery fee.',hrs:1.2,cside:'Not counted',mside:'Not counted'},
+  {id:'I-1046',d:-10,title:'Quality complaint: food arrived cold',party:'Undetermined',who:'Tandoor Tales / delivery',evidence:'Kitchen ready on time; delivery took 52 min against 30 promised.',status:'Awaiting evidence',next:'Check rider route log before attributing.',hrs:null,cside:'Not counted',mside:'Not counted until attributed'},
+  {id:'I-1039',d:-14,title:'Prep delay over 20 min',party:'Restaurant',who:'Tandoor Tales',evidence:'Kitchen display timestamps.',status:'Resolved',next:'Merchant adjusted peak-hour prep time.',hrs:6.8,cside:'Not counted',mside:'Counts toward prep reliability'}],
+ appeals:[],
+ audit:[{t:now-26*h,who:'Ops · Neha (demo)',msg:'Approved o2 (Bombay Bites Kitchen) on “Maggi + cold coffee combo”: pledges above threshold'},{t:now-25*h,who:'Ops · Neha (demo)',msg:'Launched Campus Drop for o2, capacity 60'},{t:now-50*h,who:'Ops · Arjun (demo)',msg:'Rejected o7 (Midnight Maggi Co.): offer outside merchant menu'},{t:now-8*h,who:'Ops · Neha (demo)',msg:'Approved o4 (Tandoor Tales) on “Chole bhature”'}],
+ log:[{t:now-5*h,msg:'Confirmed 1 × Maggi + cold coffee combo (demo order)'},{t:now-30*h,msg:'Pledged for Hyderabadi chicken biryani, 9–10 PM'},{t:now-52*h,msg:'Pledged for Maggi + cold coffee combo, 11 PM–12 AM'}]}}
+let S;
+function load(d){if(d&&d.v===2)return d;try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===2)return x}catch(e){}return seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- derived ---------- */
+const pledges=d=>d.others+(d.mine?1:0);
+const offersOf=d=>S.offers.filter(o=>o.d===d.id);
+const D=id=>S.demands.find(d=>d.id===id);
+function dStatus(d){const os=offersOf(d),has=s=>os.some(o=>o.status===s);
+ if(has('live'))return['Campus Drop live','ok'];if(has('soldout'))return['Drop sold out',''];if(has('approved'))return['Offer approved · launch pending','info'];if(has('pending'))return['Offer received · under review','info'];if(has('expired'))return['Drop window closed',''];
+ return pledges(d)>=d.min?['Threshold met · open to offers','warn']:['Collecting pledges','or']}
+const oLabel={pending:['Awaiting Ops review','info'],approved:['Approved · not launched','info'],rejected:['Rejected','bad'],withdrawn:['Withdrawn',''],live:['Live drop','ok'],soldout:['Sold out',''],expired:['Expired','']};
+const pill=([t,c])=>`<span class="pill ${c}">${esc(t)}</span>`;
+function canLaunch(o){const d=D(o.d);const why=[];if(o.status!=='approved')why.push('offer must be approved');if(pledges(d)<d.min)why.push(`pledges ${pledges(d)}/${d.min} below minimum`);if(o.cap<1)why.push('no capacity');if(o.expH<=0)why.push('offer expired');return why}
+function audit(msg,who='Ops · You (demo)'){S.audit.unshift({t:Date.now(),who,msg})}
+function log(msg){S.log.unshift({t:Date.now(),msg})}
+
+/* ---------- shell ---------- */
+const NAV={concept:[['x-concept','The concept','presentation']],student:[['s-home','Home','house'],['s-wrapped','Your Wrapped','sparkles'],['s-exchange','Food Exchange','hand-coins'],['s-drops','Campus Drops','package-open'],['s-pods','Campus Pods','box'],['s-basket','Mega Basket','shopping-basket'],['s-activity','My Activity','list-checks']],
+ partner:[['p-overview','Overview','layout-dashboard'],['p-menu','Menu Performance','utensils'],['p-demand','Demand & Offers','inbox'],['p-campaigns','Campaign Performance','megaphone'],['p-plan','Growth Plan','gem']],
+ ops:[['o-campus','Campus Overview','map'],['o-drops','Demand & Drops','gavel'],['o-pods','Pod Network','server'],['o-health','Merchant Health','activity'],['o-fairplay','FairPlay','scale'],['o-pilot','Pilot Metrics','target']]};
+const ROLEOF={x:'concept',s:'student',p:'partner',o:'ops'};
+const WHO={concept:['Campus Pulse for Swiggy','Start here: the idea in 2 minutes'],student:['Signed in as Aarav (demo student)','B.Tech 3rd year · North Campus'],partner:['Bombay Bites Kitchen','Demo restaurant partner'],ops:['Swiggy Campus Ops','Demo reviewer workspace']};
+function role(){return ROLEOF[S.route[0]]||'concept'}
+function go(r){if(!V[r])r='x-concept';S.route=r;if(location.hash!=='#'+r)history.replaceState(null,'','#'+r);render(true)}
+function icons(){try{window.lucide&&lucide.createIcons()}catch(e){}}
+function render(top){const r=role();
+ for(const k of['concept','student','partner','ops'])$('#r-'+k).setAttribute('aria-pressed',k===r);
+ $('#campus').value=S.campus;
+ $('#nav').innerHTML=`<div style="margin:0 10px 12px">${mark(36)}</div><p>${esc(WHO[r][0])}<br><span style="font-weight:500">${esc(WHO[r][1])}</span></p>`+NAV[r].map(([id,l,i])=>`<a href="#${id}" ${S.route===id?'aria-current="page"':''}>${ic(i)}${l}</a>`).join('')+`<div class="foot">${ic('shield-check')} Everything here is simulated: no Swiggy APIs, payments, refunds or real accounts.</div>`;
+ $('#main').innerHTML=V[S.route]();icons();after[S.route]?.();save();if(top)window.scrollTo(0,0)}
+const after={};
+function toast(msg){const t=document.createElement('div');t.className='toast';t.innerHTML=ic('check-circle-2')+esc(msg);$('#toastbox').replaceChildren(t);icons();clearTimeout(toast.h);toast.h=setTimeout(()=>t.remove(),3200)}
+function modal(title,body,foot=''){$('#modal').innerHTML=`<div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mt"><header><h2 id="mt">${title}</h2><button class="icon" data-act="close" aria-label="Close">${ic('x')}</button></header><div class="mbody">${body}</div>${foot?`<footer>${foot}</footer>`:''}</div>`;$('#modal').hidden=false;icons();setTimeout(()=>($('#modal input,#modal select,#modal textarea')||$('#modal .icon')).focus(),30)}
+function close(){$('#modal').hidden=true;$('#modal').innerHTML=''}
+const ph=(t,p,right='')=>`<div class="ph"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div><div class="row">${right}</div></div>`;
+const empty=(i,t)=>`<div class="empty">${ic(i)}<div>${t}</div></div>`;
+
+/* ---------- STUDENT ---------- */
+const V={};
+function demandCard(d,opt={}){const p=pledges(d),st=dStatus(d),os=offersOf(d).filter(o=>!['withdrawn','rejected'].includes(o.status));const hasOrder=S.orders.some(r=>offersOf(d).some(o=>o.id===r.o));
+ const live=os.find(o=>o.status==='live');
+ return `<article class="card dcard"><div class="top"><div><h3>${esc(d.dish)}</h3><div class="mute small">${esc(d.cat)} · ${os.length?esc(M(os[0].m).name):'Open to offers'}</div></div>${pill(st)}</div>
+ <div class="meta"><span>${ic('clock')}${SLOTS[d.slot]}, ${day(d.day)}</span><span>${ic('indian-rupee')}Target ${inr(d.target)}</span><span>${ic('map-pin')}${esc(d.campus)}</span><span>${ic('hourglass')}${d.exp<0?'Expired':d.exp===0?'Expires today':'Expires '+day(d.exp)}</span>${d.flex?`<span>${ic('shuffle')}Flexible ±1 slot</span>`:''}</div>
+ <div><div class="row between small"><b>${p} pledged</b><span class="mute">minimum ${d.min}</span></div><div class="bar ${p>=d.min?'ok':''}" role="progressbar" aria-valuenow="${p}" aria-valuemax="${d.min}" aria-label="Pledges toward minimum"><i style="width:${Math.min(100,p/d.min*100)}%"></i></div></div>
+ ${os.length?`<div class="offerbox"><b>${esc(M(os[0].m).name)}</b> offers ${inr(os[0].price)} · capacity ${os[0].cap} · ${pill(oLabel[os[0].status])}</div>`:''}
+ ${opt.noact?'':`<div class="row between">${d.exp<0?'<span class="mute small">Closed</span>':d.mine?`<span class="pill ok">${ic('check')}You pledged</span>${hasOrder?'<span class="pill ok">Order confirmed (demo)</span>':`<button class="btn link" data-act="unpledge" data-id="${d.id}">Withdraw pledge</button>`}`:`<button class="btn sm" data-act="pledge" data-id="${d.id}">${ic('hand')}Pledge</button>`}
+ ${live&&!hasOrder?`<a class="btn sm dark" href="#s-drops">Confirm in Drops</a>`:d.exp<0?'':`<button class="btn link" data-act="simjoin" data-id="${d.id}" title="Demo action: adds one anonymous pledge">${ic('user-plus')}Simulate classmate</button>`}</div>`}</article>`}
+
+V['s-home']=()=>{const ds=S.demands.filter(d=>d.campus===S.campus);const mine=ds.filter(d=>d.mine&&d.exp>=0);const drops=S.offers.filter(o=>o.status==='live'&&D(o.d).campus===S.campus);const w=wrapStats();
+ const pl=PULSE[S.campus];const mx=Math.max(...pl.map(x=>x[1]));
+ return `<section class="hero card"><div><p class="small" style="margin:0 0 8px;color:#FFB877;font-weight:700">Good evening, ${ME.name}</p><h1>Your campus is hungry tonight. ${pl[4][1]>=10?esc(pl[4][0])+' leads the 11 PM rush.':''}</h1><p>You have ${mine.length} active pledge${mine.length===1?'':'s'} and ${drops.length} Campus Drop${drops.length===1?'':'s'} open on ${esc(S.campus)}.</p><div class="row" style="margin-top:16px"><a class="btn" href="#s-exchange">${ic('plus')}Create a craving</a><a class="btn sec" href="#s-wrapped" style="background:#2B2E35;color:#fff;border-color:#3A3D44">${ic('sparkles')}Open your Wrapped</a></div></div>
+ <div><div class="row between" style="margin-bottom:10px"><b>Campus Pulse · what ${esc(S.campus)} orders, by slot</b></div><div class="pulse">${pl.map(([dish,n],i)=>`<div class="slot"><span>${SLOTS[i]}</span><div class="b ${n<10?'hid':''}"><i style="width:${n<10?100:Math.max(18,n/mx*100)}%"></i><span>${n<10?'Hidden: fewer than 10 students':esc(dish)}</span></div><b style="text-align:right">${n<10?'·':n}</b></div>`).join('')}</div><p class="small mute" style="margin:10px 0 0">Anonymous counts of students ordering each slot's top dish this week. No names, no individual orders; groups under 10 are hidden. Illustrative demo data.</p></div></section>
+ <div class="grid g2"><div class="card"><h3>${ic('hand-coins')}Your active pledges</h3>${mine.length?`<div class="list">${mine.map(d=>`<div class="li"><span class="ico">${ic('utensils')}</span><div class="grow"><b>${esc(d.dish)}</b><span class="small mute">${SLOTS[d.slot]} · ${pledges(d)}/${d.min} pledged</span><div style="margin-top:4px">${pill(dStatus(d))}</div></div></div>`).join('')}</div>`:empty('hand-coins','No active pledges on this campus yet.')}</div>
+ <div class="card"><h3>${ic('package-open')}Open Campus Drops</h3>${drops.length?`<div class="list">${drops.map(o=>{const d=D(o.d);return`<div class="li"><span class="ico">${ic('zap')}</span><div class="grow"><b>${esc(d.dish)} · ${inr(o.price)}</b><span class="small mute">${esc(M(o.m).name)} · ${SLOTS[d.slot]} · ${o.cap-o.sold} left · order by ${o.cutoff}</span></div><a class="btn sm" href="#s-drops">View</a></div>`}).join('')}</div>`:empty('package-open','No drops open right now. Pledges that cross their minimum can become drops.')}</div>
+ <div class="card"><h3>${ic('chart-no-axes-column')}Your food patterns</h3><div class="grid g3" style="gap:10px"><div><div class="mute small">Peak time</div><b>${w.peak}</b></div><div><div class="mute small">Most ordered</div><b>${esc(w.dishes[0][0])}</b></div><div><div class="mute small">Cuisines tried</div><b>${w.cuis.length}</b></div></div><p class="note">${ic('info')}Based on your demo order history (${w.n} orders in 2026).</p></div>
+ <div class="card"><h3>${ic('lightbulb')}Pledges you might join</h3>${(()=>{const s=ds.filter(d=>!d.mine&&d.exp>=0&&!offersOf(d).some(o=>['live','soldout'].includes(o.status))).slice(0,3);return s.length?`<div class="list">${s.map(d=>`<div class="li"><span class="ico">${ic('flame')}</span><div class="grow"><b>${esc(d.dish)}</b><span class="small mute">${pledges(d)} pledged · ${SLOTS[d.slot]} · reason: ${d.slot>=3?'you order most often at night':'same campus, open now'}</span></div><button class="btn sm" data-act="pledge" data-id="${d.id}">Pledge</button></div>`).join('')}</div>`:empty('check','You have joined every open pledge here.')})()}<p class="note">${ic('info')}Simple rule: open pledges on your campus, night slots first because ${pct(w.late)} of your demo orders are after 10 PM.</p></div></div>`};
+
+V['s-wrapped']=()=>{const w=wrapStats();const BG=[['#FC8019','#1B1E24'],['#1B1E24','#fff'],['#FFD9B8','#1B1E24'],['#0F5C45','#fff'],['#FC8019','#1B1E24'],['#F2B705','#1B1E24'],['#1B1E24','#fff'],['#FFD9B8','#1B1E24'],['#FC8019','#1B1E24']];
+ const bm=Math.max(...w.B.map(b=>b[1]));
+ const sl=[
+ `<div class="row" style="gap:10px">${mark(34)}<p class="k" style="margin:0">Swiggy Wrapped 2026 · for ${ME.name}</p></div><div class="big">Your year.<br>Your cravings.</div><p>Nine cards about how you ate this year. Only you can see this.</p><div class="plate end" style="background:radial-gradient(circle at 50% 50%,#fff 0 38%,#1B1E24 38% 41%,#FFE6CF 41% 100%)"></div>`,
+ `<p class="k">You ordered</p><div class="big" style="color:#FC8019">${w.n}</div><h2>times, across ${w.cuis.length} cuisines and ${w.rests.length} restaurants.</h2><div class="rank end">${w.cuis.slice(0,3).map((c,i)=>`<div><span>${i+1}. ${esc(c[0])}</span><span>${c[1]}</span></div>`).join('')}</div>`,
+ `<p class="k">Your number one dish</p><h2 style="font-size:clamp(40px,7vw,58px)">${esc(w.dishes[0][0])}</h2><p>${w.dishes[0][1]} orders. That is ${pct(w.dishes[0][1]/w.n)} of everything you ordered.</p><div class="rank end">${w.dishes.slice(1,5).map((c,i)=>`<div><span>${i+2}. ${esc(c[0])}</span><span>${c[1]}</span></div>`).join('')}</div>`,
+ `<p class="k">Your comfort order</p><h2 style="font-size:clamp(38px,6vw,54px)">${esc(w.comfort[0])}</h2><p>You came back to it in ${w.comfort[1]} of 12 months, more than any other dish. Rain, exams, Sundays: this was the one.</p><div class="mgrid" aria-label="Months ordered">${['J','F','M','A','M','J','J','A','S','O','N','D'].map((m,i)=>`<span class="${w.comfort[2].includes(i)?'on':''}">${m}</span>`).join('')}</div><p class="end" style="font-size:14px;opacity:.75">Comfort order = the dish ordered in the most different months.</p>`,
+ `<p class="k">Favourite restaurant</p><h2 style="font-size:clamp(36px,6vw,52px)">${esc(w.rests[0][0])}</h2><p>${w.rests[0][1]} orders. Runner-up: ${esc(w.rests[1][0])} with ${w.rests[1][1]}.</p><div class="rank end">${w.rests.slice(2,5).map((c,i)=>`<div><span>${i+3}. ${esc(c[0])}</span><span>${c[1]}</span></div>`).join('')}</div>`,
+ `<p class="k">When you get hungry</p><h2>${w.peak} is your time. ${pct(w.late)} of orders landed after 10 PM.</h2><div class="hb end">${w.B.map(b=>`<div><span>${b[1]}</span><i class="${b[0]===w.peak?'pk':''}" style="height:${b[1]/bm*100}%"></i><span>${b[0]}</span></div>`).join('')}</div>`,
+ `<p class="k">Your rhythm</p><h2>${w.bestDay} were your big days. ${w.bestMonth} was your hungriest month.</h2><p class="end">Spend this year</p><div class="big" style="font-size:52px">${S.showSpend?inr(w.spend):'₹ • • • •'}</div><button class="btn sec" data-act="spend" style="align-self:flex-start;background:transparent;color:inherit;border-color:currentColor">${S.showSpend?'Hide spend':'Reveal spend'}</button>`,
+ `<p class="k">Your food personality</p><div class="big" style="font-size:clamp(48px,8vw,70px)">${w.label}</div><p>${w.label==='Night Owl'?'The kitchen closes, you do not. Most of your best meals happen after the library shuts.':w.label==='Comfort-Order Loyalist'?'You know what you like and you order it.':'You treat the menu like a map.'}</p><p class="end" style="font-size:14px;opacity:.8">Assigned by a fixed rule, not a guess. See “How this is calculated”.</p>`,
+ `<p class="k">That's a wrap, ${ME.name}</p><h2>${w.n} orders · ${esc(w.dishes[0][0])} · ${w.label}</h2><p>Share it if you like. Your recap stays private unless you do.</p><div class="end row">${mark(40)}<button class="btn dark" data-act="caption" style="background:#1B1E24;color:#fff">${ic('copy')}Copy share caption</button></div>`];
+ return ph('Your Wrapped','Your own 2026 on Swiggy, as a story. Built from your demo order history only, never from other students.')+
+ `<div class="wrapwrap"><div><div class="story"><div class="prog" id="prog">${sl.map((_,i)=>`<i class="${i<=S.wi?'on':''}"></i>`).join('')}</div><div class="slides" id="slides" tabindex="0" aria-label="Wrapped story, use arrow keys">${sl.map((h,i)=>`<section class="sl" style="background:${BG[i][0]};color:${BG[i][1]}" aria-label="Card ${i+1} of ${sl.length}">${h}</section>`).join('')}</div></div>
+ <div class="sctrl"><button class="btn sec sm" data-act="wprev" aria-label="Previous card">${ic('chevron-left')}Prev</button><div class="dots">${sl.map((_,i)=>`<button data-act="wgo" data-i="${i}" aria-label="Card ${i+1}" ${i===S.wi?'aria-current="true"':''}></button>`).join('')}</div><button class="btn sm" data-act="wnext" aria-label="Next card">Next${ic('chevron-right')}</button></div></div>
+ <div class="grid" style="gap:16px"><div class="card"><h3>${ic('lock')}Private by default</h3><p style="margin:0">This recap is based on your demo account's order history. It is private unless you choose to share it. No campus leaderboard, no other student's data, spend hidden until you reveal it.</p></div>
+ <div class="card"><h3>${ic('calculator')}How this is calculated</h3><ul class="rules" style="padding-left:18px;margin:0">
+ <li><b>Top dish</b>: most orders of one dish in 2026.</li><li><b>Comfort order</b>: dish ordered in the most different months.</li><li><b>Peak time</b>: time band with the most orders.</li><li><b>Personality</b>: first rule below that is true.</li></ul>
+ <table style="margin-top:12px"><thead><tr><th>Label</th><th>Rule</th><th class="n">You</th></tr></thead><tbody>${w.rules.map(r=>`<tr><td><b>${r[0]}</b></td><td class="small">${r[1]}</td><td class="n ${r[2]?'chk-ok':'chk-no'}">${r[3]} ${r[2]?'✓':'✗'}</td></tr>`).join('')}<tr><td><b>Balanced Regular</b></td><td class="small">None of the above</td><td class="n chk-no">fallback</td></tr></tbody></table></div>
+ <div class="card" id="capbox"><h3>${ic('share-2')}Share caption</h3><p class="small mute" style="margin:0 0 8px">Copies real text to your clipboard. Nothing is posted anywhere.</p><textarea id="captxt" readonly style="width:100%;min-height:80px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--chip);font-size:14px">${esc(caption())}</textarea></div></div></div>`};
+function caption(){const w=wrapStats();return `My Swiggy Wrapped 2026: ${w.n} orders, ${w.cuis.length} cuisines, top dish ${w.dishes[0][0]}, and apparently I'm a ${w.label}. What's yours? #SwiggyWrapped`}
+after['s-wrapped']=()=>{const el=$('#slides');if(!el)return;el.scrollLeft=S.wi*el.clientWidth;let t;el.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(el.scrollLeft/el.clientWidth);if(i!==S.wi){S.wi=i;syncDots()}},80)});el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();wgo(S.wi+1)}if(e.key==='ArrowLeft'){e.preventDefault();wgo(S.wi-1)}})};
+function syncDots(){document.querySelectorAll('#prog i').forEach((x,i)=>x.classList.toggle('on',i<=S.wi));document.querySelectorAll('.dots button').forEach((x,i)=>i===S.wi?x.setAttribute('aria-current','true'):x.removeAttribute('aria-current'));save()}
+function wgo(i){const el=$('#slides');const n=el.children.length;S.wi=Math.max(0,Math.min(n-1,i));el.scrollTo({left:S.wi*el.clientWidth,behavior:'smooth'});syncDots()}
+
+let EX={q:'',cat:'',slot:'',st:''};
+V['s-exchange']=()=>{let ds=S.demands.filter(d=>d.campus===S.campus);const all=ds.length;
+ if(EX.q)ds=ds.filter(d=>d.dish.toLowerCase().includes(EX.q.toLowerCase()));if(EX.cat)ds=ds.filter(d=>d.cat===EX.cat);if(EX.slot!=='')ds=ds.filter(d=>String(d.slot)===EX.slot);
+ if(EX.st==='open')ds=ds.filter(d=>d.exp>=0&&dStatus(d)[1]==='or');if(EX.st==='met')ds=ds.filter(d=>pledges(d)>=d.min);if(EX.st==='mine')ds=ds.filter(d=>d.mine);
+ return ph('Food Exchange','Pledge for what you actually want, at your price and your time slot. Each slot counts separately, so a 7 PM craving never gets mixed with an 11 PM one.',`<button class="btn" data-act="newcraving">${ic('plus')}Create a craving</button>`)+
+ `<div class="filters"><input id="exq" type="search" placeholder="Search dishes" value="${esc(EX.q)}" aria-label="Search dishes"><select id="excat" aria-label="Category"><option value="">All categories</option>${CATS.map(c=>`<option ${EX.cat===c?'selected':''}>${c}</option>`).join('')}</select><select id="exslot" aria-label="Time slot"><option value="">All time slots</option>${SLOTS.map((s,i)=>`<option value="${i}" ${EX.slot===String(i)?'selected':''}>${s}</option>`).join('')}</select><select id="exst" aria-label="Status"><option value="">Any status</option><option value="open" ${EX.st==='open'?'selected':''}>Collecting pledges</option><option value="met" ${EX.st==='met'?'selected':''}>Minimum reached</option><option value="mine" ${EX.st==='mine'?'selected':''}>My pledges</option></select></div>
+ <div class="row between" style="margin-bottom:12px"><span class="small mute">${ds.length} of ${all} demand cards on ${esc(S.campus)}</span>${DEMO}</div>
+ ${ds.length?`<div class="grid g2">${ds.map(d=>demandCard(d)).join('')}</div>`:`<div class="card">${empty('search-x','No demand cards match. Clear filters or create a craving.')}</div>`}
+ <p class="note">${ic('info')}A pledge is a signal, not an order. You only pay (in the real product) after a restaurant's offer is approved and you confirm it. Here, nothing is ever charged.</p>`};
+
+function cravingForm(){return `<form class="f" data-form="craving" novalidate><label>Dish or bundle<input name="dish" maxlength="60" placeholder="e.g. Veg hakka noodles"></label><div class="two"><label>Category<select name="cat">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></label><label>Servings<input name="qty" type="number" min="1" max="10" value="1"></label></div>
+ <div class="two"><label>Target price (₹ per serving)<input name="target" type="number" min="30" max="1000" placeholder="120"></label><label>Campus<select name="campus"><option ${S.campus==='North Campus'?'selected':''}>North Campus</option><option ${S.campus==='South Campus'?'selected':''}>South Campus</option></select></label></div>
+ <div class="two"><label>Preferred date<select name="day">${[0,1,2,3,4,5,6].map(o=>`<option value="${o}">${day(o)}</option>`).join('')}</select></label><label>Time slot<select name="slot">${SLOTS.map((s,i)=>`<option value="${i}" ${i===3?'selected':''}>${s}</option>`).join('')}</select></label></div>
+ <label class="chk"><input type="checkbox" name="flex">I'm flexible by one slot either side (only if a restaurant offers an incentive)</label><label>Short note (optional)<textarea name="note" maxlength="140" placeholder="Anything restaurants should know"></textarea></label><div class="err" id="ferr" role="alert"></div><p class="note" style="margin:0">${ic('info')}New cravings need 25 pledges (demo rule) before restaurants are prompted to make an offer. Expires in 3 days.</p></form>`}
+
+V['s-drops']=()=>{const os=S.offers.filter(o=>['live','soldout','expired'].includes(o.status)&&D(o.d).campus===S.campus);const ord={live:0,soldout:1,expired:2};os.sort((a,b)=>ord[a.status]-ord[b.status]);
+ return ph('Campus Drops','Offers that crossed their pledge minimum and passed an Ops check. Confirm before the cutoff; capacity is limited.')+`<div class="row between" style="margin-bottom:12px"><span class="small mute">${os.length} drops on ${esc(S.campus)}</span>${DEMO}</div>`+
+ (os.length?`<div class="grid g2">${os.map(o=>{const d=D(o.d),left=o.cap-o.sold,mine=S.orders.find(r=>r.o===o.id);return `<article class="card dcard"><div class="top"><div><h3>${esc(d.dish)}</h3><div class="mute small">${esc(M(o.m).name)}</div></div>${pill(oLabel[o.status])}</div>
+ <div class="row" style="gap:18px"><div><div class="mute small">Drop price</div><div style="font-size:26px;font-weight:800">${inr(o.price)}</div></div><div><div class="mute small">Your target was</div><div style="font-size:18px;font-weight:700">${inr(d.target)}</div></div><div><div class="mute small">Left</div><div style="font-size:18px;font-weight:700">${left} of ${o.cap}</div></div></div>
+ <div class="bar"><i style="width:${o.sold/o.cap*100}%"></i></div><div class="meta"><span>${ic('clock')}Delivered ${SLOTS[d.slot]}, ${day(d.day)}</span><span>${ic('timer')}Order by ${o.cutoff}</span><span>${ic('users')}${pledges(d)} pledged</span></div>
+ <div class="row between">${mine?`<span class="pill ok">${ic('check')}You confirmed ${mine.qty} (demo)</span>`:''}<button class="btn sm ${mine?'sec':''}" data-act="dropview" data-id="${o.id}" ${o.status!=='live'?'':''}>${o.status==='live'?(mine?'View details':'Details & confirm'):'View details'}</button></div></article>`}).join('')}</div>`:`<div class="card">${empty('package-open','No drops on this campus yet. When a pledge hits its minimum and an offer is approved and launched, it shows up here.')}</div>`)};
+
+function dropModal(o){const d=D(o.d),left=o.cap-o.sold,mine=S.orders.find(r=>r.o===o.id);
+ const body=`<div class="grid" style="gap:12px"><div class="row between"><div><b style="font-size:18px">${esc(d.dish)}</b><div class="mute small">${esc(M(o.m).name)}</div></div><div style="font-size:24px;font-weight:800">${inr(o.price)}</div></div>
+ <table><tbody><tr><td class="mute">Serving</td><td>${esc(o.terms)}</td></tr><tr><td class="mute">Delivery slot</td><td>${SLOTS[d.slot]}, ${day(d.day)} (${esc(d.campus)} pickup point)</td></tr><tr><td class="mute">Cutoff</td><td>${o.cutoff}</td></tr><tr><td class="mute">Capacity</td><td>${left} of ${o.cap} left</td></tr><tr><td class="mute">Terms</td><td>Free cancellation until cutoff. If the restaurant cannot fulfil, the order is cancelled in full (real product).</td></tr></tbody></table>
+ ${o.status==='live'&&!mine?`<form class="f" data-form="confirm" data-id="${o.id}"><label>Pickup<select name="pickup"><option>Hostel gate pickup point</option>${S.pods.filter(p=>p.campus===d.campus).map(p=>`<option>${esc(p.name)} locker (pick up any time after the slot)</option>`).join('')}</select></label><label>Quantity<select name="qty">${[1,2,3].filter(n=>n<=left).map(n=>`<option>${n}</option>`).join('')}</select></label><div class="err" id="ferr" role="alert"></div></form><p class="note" style="margin:0">${ic('shield')}No payment is taken. This creates a demo order only.</p>`:mine?`<p class="pill ok">${ic('check')}Order confirmed (demo): ${mine.qty} serving${mine.qty>1?'s':''}</p>`:o.status==='soldout'?'<p class="pill">Sold out: all servings were confirmed.</p>':'<p class="pill">This drop has closed.</p>'}</div>`;
+ modal('Campus Drop',body,o.status==='live'&&!mine?`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="submit" data-f="confirm">Confirm demo order</button>`:`<button class="btn sec" data-act="close">Close</button>`)}
+
+V['s-basket']=()=>{const b=S.basket;
+ if(!b)return ph('Mega Basket','Pool snacks with friends into one order for one drop window. Bigger basket, one delivery to your hostel point, fee split fairly.')+
+ `<div class="grid g2"><div class="card"><h3>${ic('shopping-basket')}Start a basket</h3><form class="f" data-form="basket" novalidate><label>Basket name<input name="name" maxlength="40" value="Block C late-night run"></label><label>Merchant group<select name="g">${Object.entries(GROUPS).map(([k,g])=>`<option value="${k}">${esc(g.name)}</option>`).join('')}</select></label><label>Drop slot<select name="slot">${SLOTS.map((s,i)=>`<option value="${i}" ${i===4?'selected':''}>${s}, today</option>`).join('')}</select></label><div class="err" id="ferr" role="alert"></div><button class="btn" type="submit">${ic('plus')}Create basket</button></form>
+ <p class="note">${ic('info')}Only one merchant, or a pre-approved pair that shares a pickup point, can be combined. Unrelated restaurants are never merged into one delivery.</p></div>
+ <div class="card"><h3>${ic('history')}Recent campus baskets</h3><table class="stack"><thead><tr><th>Code</th><th class="n">People</th><th class="n">Subtotal</th><th>Status</th></tr></thead><tbody>${S.pastBaskets.map(p=>`<tr><td>${p.code}</td><td class="n">${p.people}</td><td class="n">${inr(p.sub)}</td><td><span class="pill ok">${p.status}</span></td></tr>`).join('')}</tbody></table><div style="margin-top:8px">${DEMO}</div></div></div>`;
+ const g=GROUPS[b.g],items=BITEMS.filter(i=>g.m.includes(i.m));const sub=p=>Object.entries(p.items).reduce((s,[k,q])=>s+BITEMS.find(i=>i.id===k).price*q,0);const tot=b.parts.reduce((s,p)=>s+sub(p),0);const fee=BFEE/b.parts.length;const me=b.parts[0];const ok=tot>=BMIN&&b.parts.length>=2;const nextSim=SIMS.find(s=>!b.parts.some(p=>p.name===s.name));
+ return ph(esc(b.name),`${esc(g.name)} · ${SLOTS[b.slot]} today · cutoff 45 min before slot`,`<span class="pill ${b.status==='confirmed'?'ok':'or'}">${b.status==='confirmed'?'Confirmed (demo)':'Building'}</span>`)+
+ `<div class="grid g2"><div class="card"><div class="row between"><h3 style="margin:0">${ic('link')}Invite code</h3><b style="font-size:20px;letter-spacing:.06em">${b.code}</b></div><p class="small mute">Friends join with this code (simulated). Each person adds their own items and pays only their share.</p><div class="row"><button class="btn sec sm" data-act="copycode">${ic('copy')}Copy invite text</button>${b.status==='building'&&nextSim?`<button class="btn sm" data-act="simpart">${ic('user-plus')}Simulate ${nextSim.name} joining</button>`:''}</div>
+ <div style="margin:16px 0 6px" class="row between small"><b>${inr(tot)} of ${inr(BMIN)} basket minimum</b><span class="mute">${b.parts.length} people</span></div><div class="bar ${tot>=BMIN?'ok':''}"><i style="width:${Math.min(100,tot/BMIN*100)}%"></i></div>
+ <div class="list" style="margin-top:14px">${b.parts.map((p,i)=>`<div class="part"><div class="row between"><b>${esc(p.name)}${i===0?' (you)':''}</b><span>${inr(sub(p))} + ${inr(fee)} fee = <b>${inr(sub(p)+fee)}</b></span></div><div class="small mute">${Object.entries(p.items).filter(([,q])=>q).map(([k,q])=>`${q} × ${esc(BITEMS.find(x=>x.id===k).name)}`).join(', ')||'No items yet'}</div></div>`).join('')}</div>
+ <p class="note">${ic('info')}Delivery fee of ${inr(BFEE)} split equally is an illustrative assumption, not Swiggy pricing.</p>
+ <div class="row" style="margin-top:12px">${b.status==='building'?`<button class="btn" data-act="bconfirm" ${ok?'':'disabled'}>${ic('check')}Confirm basket</button><button class="btn link" data-act="bcancel">Cancel basket</button>`:`<span class="pill ok">${ic('check')}Basket confirmed for ${SLOTS[b.slot]} (demo, no payment)</span><button class="btn link" data-act="bdone">Start a new basket</button>`}</div>
+ ${b.status==='building'&&!ok?`<p class="err" style="margin-top:8px">${b.parts.length<2?'Needs at least 2 people. ':''}${tot<BMIN?`Add ${inr(BMIN-tot)} more to reach the minimum.`:''}</p>`:''}</div>
+ <div class="card"><h3>${ic('plus-circle')}Your items</h3>${b.status!=='building'?'<p class="mute">Basket is confirmed; items are locked.</p>':''}${g.m.map(mid=>`<div class="small mute" style="margin-top:6px;font-weight:700">${esc(M(mid).name)}</div>${items.filter(i=>i.m===mid).map(i=>`<div class="bitem"><div><b>${esc(i.name)}</b><div class="small mute">${inr(i.price)}</div></div><div class="qty"><button data-act="bq" data-id="${i.id}" data-d="-1" aria-label="Remove one ${esc(i.name)}" ${b.status!=='building'||!me.items[i.id]?'disabled':''}>−</button><b style="width:22px;text-align:center">${me.items[i.id]||0}</b><button data-act="bq" data-id="${i.id}" data-d="1" aria-label="Add one ${esc(i.name)}" ${b.status!=='building'?'disabled':''}>+</button></div></div>`).join('')}`).join('')}${g.note?`<p class="note">${ic('info')}${esc(g.note)}.</p>`:''}</div></div>`};
+
+V['s-activity']=()=>{const my=S.demands.filter(d=>d.mine);const inc=S.incidents.filter(i=>i.mine);const ap=S.appeals.filter(a=>inc.some(i=>i.id===a.inc));const cust=0;
+ return ph('My Activity','Your pledges, demo orders, baskets and order-issue record in one place.')+
+ `<div class="grid g2"><div class="card"><h3>${ic('hand-coins')}Pledges</h3>${my.length?`<div class="list">${my.map(d=>{const has=S.orders.some(r=>offersOf(d).some(o=>o.id===r.o));return`<div class="li"><span class="ico">${ic('hand')}</span><div class="grow"><b>${esc(d.dish)}</b><span class="small mute">${esc(d.campus)} · ${SLOTS[d.slot]} · ${pledges(d)}/${d.min}</span><div style="margin-top:4px">${has?'<span class="pill ok">Order confirmed (demo)</span>':'<span class="pill or">Pledged, not an order</span>'} ${pill(dStatus(d))}</div></div>${has||d.exp<0?'':`<button class="btn sm sec" data-act="unpledge" data-id="${d.id}">Cancel pledge</button>`}</div>`}).join('')}</div>`:empty('hand-coins','No pledges yet.')}</div>
+ <div class="card"><h3>${ic('receipt')}Confirmed demo orders</h3>${S.orders.length?`<div class="list">${S.orders.map(r=>{const o=S.offers.find(x=>x.id===r.o),d=D(o.d);return`<div class="li"><span class="ico">${ic('package-check')}</span><div class="grow"><b>${r.qty} × ${esc(d.dish)}</b><span class="small mute">${esc(M(o.m).name)} · ${inr(o.price*r.qty)} · ${SLOTS[d.slot]} · ${esc(r.pickup||'Hostel gate pickup point')} · confirmed ${when(r.t)}</span></div><span class="pill ok">Demo</span></div>`}).join('')}</div>`:empty('receipt','No confirmed orders yet.')}
+ ${S.basket?`<h3 style="margin-top:16px">${ic('shopping-basket')}Basket</h3><div class="li"><span class="ico">${ic('users')}</span><div class="grow"><b>${esc(S.basket.name)} · ${S.basket.code}</b><span class="small mute">${S.basket.parts.length} people · ${S.basket.status==='confirmed'?'Confirmed (demo)':'Building'}</span></div><a class="btn sm sec" href="#s-basket">Open</a></div>`:''}</div>
+ <div class="card"><h3>${ic('scale')}Your FairPlay record</h3><p class="small mute" style="margin:0">Like a return meter, but fair: only issues <b>verified as caused by you</b> count, each one is explained, and reaching the end triggers a human review with notice, never an automatic block.</p>
+ <div class="meter" role="img" aria-label="Customer-caused verified issues: ${cust} of 3"><span class="mk" style="left:${4+cust/3*92}%"></span></div><div class="meter-l"><span>0 verified issues · all clear</span><span>3 in 90 days → human review</span></div>
+ <div class="list" style="margin-top:14px">${inc.map(i=>{const a=S.appeals.find(x=>x.inc===i.id);return`<div class="li"><span class="ico">${ic('file-search')}</span><div class="grow"><b>${esc(i.title)}</b><span class="small mute">${day(i.d)} · attributed to: ${esc(i.party)} · counts: ${esc(i.cside)}</span><div style="margin-top:4px">${pill([a?'Appeal: '+a.status:i.status,a?(a.status==='Upheld'?'ok':a.status==='Not upheld'?'bad':'info'):'warn'])}</div></div>${a?'':`<button class="btn sm" data-act="appeal" data-id="${i.id}">Add evidence / appeal</button>`}</div>`}).join('')}
+ <div class="li"><span class="ico">${ic('package-x')}</span><div class="grow"><b>Missing item: Cold coffee</b><span class="small mute">${day(-3)} · attributed to: Restaurant · does not count against you</span><div style="margin-top:4px"><span class="pill ok">Refunded (demo)</span></div></div></div></div></div>
+ <div class="card"><h3>${ic('history')}Activity log</h3><div class="list">${S.log.slice(0,10).map(l=>`<div class="small"><b>${esc(l.msg)}</b><div class="mute">${when(l.t)}</div></div>`).join('')}</div></div></div>`};
+
+function appealModal(id){const i=S.incidents.find(x=>x.id===id);modal('Submit evidence or appeal',`<p style="margin-top:0"><b>${esc(i.id)}</b>: ${esc(i.title)}</p><form class="f" data-form="appeal" data-id="${id}" novalidate><label>Type of evidence<select name="type"><option>Photo of item received</option><option>Order bill / packaging label</option><option>Chat with restaurant or rider</option><option>Other explanation</option></select></label><label>What happened<textarea name="text" maxlength="400" placeholder="Describe what you received and why you think the decision should change"></textarea></label><div class="err" id="ferr" role="alert"></div><p class="note" style="margin:0">${ic('user-check')}A person reviews every appeal. File upload is not simulated in this demo.</p></form>`,`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="submit" data-f="appeal">Submit appeal</button>`)}
+
+/* ---------- PARTNER ---------- */
+function agg(range,off=0){const ds=MD.slice(180-range-off,180-off);const it=ITEMS.map((x,k)=>{const o=ds.reduce((s,d)=>s+d.it[k].o,0),a=ds.reduce((s,d)=>s+d.it[k].a,0);const cost=S.costs[x.id]??x.cost;return{...x,cost,o,a,org:o-a,sales:o*x.price,contrib:cost==null?null:(x.price-cost)*o}});const units=it.reduce((s,x)=>s+x.o,0);const orders=ds.reduce((s,d)=>s+d.orders,0);const sales=it.reduce((s,x)=>s+x.sales,0);const rep=ds.reduce((s,d)=>s+d.rep*d.orders,0)/orders;const fail=ds.reduce((s,d)=>s+d.fail,0);return{ds,it,units,orders,sales,aov:sales/orders,rep,rel:1-fail/orders}}
+const delta=(a,b,inv)=>{const c=(a-b)/b;const good=inv?c<0:c>=0;return`<div class="d ${good?'up':'down'}">${c>=0?'▲':'▼'} ${pct(Math.abs(c),1)} vs previous ${S.range} days</div>`};
+const rangeSel=()=>`<select id="range" aria-label="Date range" style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:42px;font-size:15px">${[7,30,90].map(n=>`<option value="${n}" ${S.range===n?'selected':''}>Last ${n} days</option>`).join('')}</select>`;
+function labels(it){const top=it.slice().sort((a,b)=>b.o-a.o)[0],org=it.slice().sort((a,b)=>b.org-a.org)[0],wc=it.filter(x=>x.contrib!=null).sort((a,b)=>b.contrib-a.contrib)[0];return{top:top.id,org:org.id,con:wc?.id}}
+function insights(it){const L=labels(it),out=[];const t=it.find(x=>x.id===L.top),o=it.find(x=>x.id===L.org);
+ out.push(['trophy',`<b>${esc(o.name)}</b> is your honest best seller: ${num(o.org)} orders came without any ad touch.`,'Rule: orders minus ad-attributed orders, highest item.']);
+ if(t.id!==o.id)out.push(['trending-up',`<b>${esc(t.name)}</b> tops raw orders, but part of that is paid.`,'Rule: highest total orders.']);
+ it.filter(x=>x.a/x.o>.5).forEach(x=>out.push(['megaphone',`<b>${esc(x.name)}</b> leans on ads: ${pct(x.a/x.o)} of orders were ad-attributed. Test a two-week spend cut before adding budget.`,'Rule: ad-attributed share above 50%.']));
+ it.filter(x=>x.av<.9).forEach(x=>out.push(['package-x',`<b>${esc(x.name)}</b> was unavailable ${pct(1-x.av)} of open hours. Fix stock before promoting it.`,'Rule: availability below 90%.']));
+ const lo=it.filter(x=>x.cost!=null).sort((a,b)=>a.o-b.o)[0];if(lo&&(lo.price-lo.cost)/lo.price>.6)out.push(['puzzle',`<b>${esc(lo.name)}</b> sells little but keeps ${pct((lo.price-lo.cost)/lo.price)} of price after food cost. Candidate for a bundle.`,'Rule: lowest-volume item with food-cost margin above 60%.']);
+ return out}
+V['p-overview']=()=>{const a=agg(S.range),b=agg(S.range,S.range);
+ return ph('Good evening, Bombay Bites Kitchen','How your kitchen did, what sells on its own, and what only sells because you paid for it.',rangeSel())+
+ `<div class="grid g4">${[['Orders',num(a.orders),delta(a.orders,b.orders)],['Gross sales',inr(a.sales),delta(a.sales,b.sales)],['Average order value',inr(a.aov),delta(a.aov,b.aov)],['Repeat customer share',pct(a.rep),delta(a.rep,b.rep)],['Fulfilment reliability',pct(a.rel,1),delta(1-a.rel,1-b.rel,true)]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div>${k[2]}</div>`).join('')}</div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><div class="row between"><h3 style="margin:0">${ic('chart-line')}Daily orders</h3>${DEMO}</div><svg class="chart" id="chart" role="img" aria-label="Daily orders line chart"></svg></div>
+ <div class="card"><div class="row between"><h3 style="margin:0">${ic('clock')}When orders arrive</h3><span class="small mute">share of orders by hour</span></div>${hoursChart(a.orders)}</div></div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h3>${ic('badge-check')}Honest seller snapshot</h3><div class="ins">${insights(a.it).slice(0,3).map(x=>`<div class="li"><span class="ico">${ic(x[0])}</span><div class="grow">${x[1]}<div class="rule">${x[2]}</div></div></div>`).join('')}</div><a class="btn link" href="#p-menu">See full menu performance ${ic('arrow-right')}</a></div>
+ <div class="card"><h3>${ic('inbox')}Campus demand waiting for you</h3>${(()=>{const ds=S.demands.filter(d=>d.exp>=0&&!offersOf(d).some(o=>['live','soldout','approved','pending'].includes(o.status)));return ds.length?`<div class="list">${ds.slice(0,3).map(d=>`<div class="li"><span class="ico">${ic('users')}</span><div class="grow"><b>${esc(d.dish)}</b><span class="small mute">${esc(d.campus)} · ${SLOTS[d.slot]} · ${pledges(d)}/${d.min} pledged · target ${inr(d.target)}</span></div><a class="btn sm sec" href="#p-demand">Offer</a></div>`).join('')}</div>`:empty('inbox','No open demand without offers right now.')})()}<p class="note">${ic('info')}Aggregated pledges only. You never see which student pledged.</p></div></div>
+ <div class="card" style="margin-top:16px"><div class="row between"><h3 style="margin:0">${ic('box')}Your items in Campus Pods</h3><span class="small mute">stocked each evening, sold 24×7</span></div><div class="scroll"><table class="stack" style="margin-top:8px"><thead><tr><th>Pod</th><th>Item</th><th>Door</th><th class="n">Price</th><th class="n">In stock</th><th class="n">Sold today</th></tr></thead><tbody>${S.pods.flatMap(p=>p.slots.filter(x=>x.m==='m1').map(x=>`<tr><td>${esc(p.name)}<div class="small mute">${esc(p.campus)}</div></td><td><b>${esc(x.item)}</b></td><td>${x.id}</td><td class="n">${inr(x.price)}</td><td class="n ${x.stock<=2?'down':''}">${x.stock}/${x.cap}</td><td class="n">${x.sold}</td></tr>`)).join('')}</tbody></table></div><p class="note">${ic('info')}Pods sell without a rider, so there is no delivery cost on these orders. Slot fee model is a concept assumption.</p></div>`};
+function hoursChart(total){const H=[[11,3],[12,6],[13,8],[14,5],[15,3],[16,4],[17,6],[18,8],[19,9],[20,10],[21,9],[22,8],[23,9],[0,7],[1,4],[2,1]];const s=H.reduce((a,x)=>a+x[1],0),mx=Math.max(...H.map(x=>x[1]));return `<div class="hours" style="margin-top:14px">${H.map(([h,w])=>`<div title="${h}:00 · ${num(total*w/s)} orders"><i class="${w===mx?'pk':''}" style="height:${w/mx*100}%"></i><span>${h%12||12}${h<12?'a':'p'}</span></div>`).join('')}</div><p class="note">${ic('info')}Peak: 8–9 PM, with a second wave 11 PM–midnight from hostels.</p>`}
+after['p-overview']=()=>{const svg=$('#chart');if(!svg)return;const draw=()=>{const a=agg(S.range);const W=svg.clientWidth,H=220,p=28;const v=a.ds.map(d=>d.orders);const mx=Math.max(...v)*1.1,mn=0;const x=i=>p+i*(W-p-8)/(v.length-1||1),y=n=>H-22-(n-mn)/(mx-mn)*(H-40);const pts=v.map((n,i)=>`${x(i).toFixed(1)},${y(n).toFixed(1)}`).join(' ');const ticks=[0,.5,1].map(f=>Math.round(mx*f));
+ svg.innerHTML=ticks.map(t=>`<line x1="${p}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="0" y="${y(t)+4}" font-size="11" fill="var(--mute)">${t}</text>`).join('')+`<polygon points="${p},${y(0)} ${pts} ${x(v.length-1)},${y(0)}" fill="#FC8019" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#FC8019" stroke-width="2.5" stroke-linejoin="round"/>`+[0,Math.floor(v.length/2),v.length-1].map(i=>`<text x="${x(i)}" y="${H-4}" font-size="11" fill="var(--mute)" text-anchor="${i===0?'start':i===v.length-1?'end':'middle'}">${a.ds[i].d.toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</text>`).join('')};
+ draw();const ro=new ResizeObserver(draw);ro.observe(svg)};
+
+let MP={q:'',cat:'',show:'',sort:'o',dir:-1};
+V['p-menu']=()=>{const a=agg(S.range);const L=labels(a.it);let it=a.it.slice();if(MP.q)it=it.filter(x=>x.name.toLowerCase().includes(MP.q.toLowerCase()));if(MP.cat)it=it.filter(x=>x.cat===MP.cat);if(MP.show==='ad')it=it.filter(x=>x.a/x.o>.5);if(MP.show==='nocost')it=it.filter(x=>x.cost==null);
+ it.sort((p,q)=>{const k=MP.sort;const pv=k==='share'?p.a/p.o:k==='name'?p.name:p[k]??-1,qv=k==='share'?q.a/q.o:k==='name'?q.name:q[k]??-1;return(pv>qv?1:pv<qv?-1:0)*MP.dir});
+ const th=(k,l,n)=>`<th class="${n?'n':''}"><button data-act="msort" data-k="${k}">${l}${MP.sort===k?(MP.dir<0?' ↓':' ↑'):''}</button></th>`;
+ return ph('Menu Performance','Total orders, organic orders and contribution kept apart, so a best seller bought with ads never looks like a best seller earned.',rangeSel())+
+ `<div class="filters"><input id="mq" type="search" placeholder="Search items" value="${esc(MP.q)}" aria-label="Search items"><select id="mcat" aria-label="Category"><option value="">All categories</option>${[...new Set(ITEMS.map(i=>i.cat))].map(c=>`<option ${MP.cat===c?'selected':''}>${c}</option>`).join('')}</select><select id="mshow" aria-label="Show"><option value="">All items</option><option value="ad" ${MP.show==='ad'?'selected':''}>Ad-dependent (&gt;50% attributed)</option><option value="nocost" ${MP.show==='nocost'?'selected':''}>Missing food cost</option></select></div>
+ <div class="card scroll" style="padding:6px 8px">${it.length?`<table class="stack"><thead><tr>${th('name','Item')}${th('o','Orders',1)}${th('sales','Sales',1)}<th class="n">Avg price</th>${th('share','Organic vs ad')}${th('org','Organic orders',1)}<th class="n">Availability</th>${th('contrib','Contribution',1)}<th>Labels</th></tr></thead><tbody>
+ ${it.map(x=>`<tr><td><b>${esc(x.name)}</b><div class="small mute">${x.cat}</div></td><td class="n">${num(x.o)}</td><td class="n">${inr(x.sales)}</td><td class="n">${inr(x.price)}</td><td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="split" title="Green organic, orange ad-attributed"><i style="width:${(1-x.a/x.o)*100}%"></i><b style="width:${x.a/x.o*100}%"></b></span><span class="small">${pct(x.a/x.o)} ad</span></div></td><td class="n">${num(x.org)}</td><td class="n ${x.av<.9?'down':''}">${pct(x.av)}</td><td class="n">${x.contrib==null?`<button class="btn link" data-act="addcost" data-id="${x.id}">Add food cost</button>`:inr(x.contrib)+`<div class="small mute">${inr(x.price-x.cost)}/order</div>`}</td><td>${[x.id===L.top?'<span class="pill or">Top seller</span>':'',x.id===L.org?'<span class="pill ok">Top organic</span>':'',x.id===L.con?'<span class="pill info">Highest contribution</span>':'',x.a/x.o>.5?'<span class="pill warn">Ad-dependent</span>':''].join(' ')}</td></tr>`).join('')}</tbody></table>`:empty('search-x','No items match these filters.')}</div>
+ <div class="row between" style="margin-top:8px"><p class="note" style="margin:0">${ic('info')}Contribution = (price − food cost you entered) × orders, before commission and packaging. Items without a cost show no profit figure; we never estimate it.</p>${DEMO}</div>
+ <div class="card" style="margin-top:16px"><h3>${ic('list-checks')}Menu actions</h3><div class="ins">${insights(a.it).map(x=>`<div class="li"><span class="ico">${ic(x[0])}</span><div class="grow">${x[1]}<div class="rule">${x[2]}</div></div></div>`).join('')}</div></div>`};
+
+V['p-demand']=()=>{const mine=S.offers.filter(o=>o.m==='m1');const open=S.demands.filter(d=>d.campus===S.campus&&d.exp>=0&&!offersOf(d).some(o=>['live','soldout'].includes(o.status)||(o.m==='m1'&&['pending','approved'].includes(o.status))));
+ return ph('Demand & Offers','Student pledges grouped by dish and time slot. Make an offer only where you have the kitchen capacity.')+
+ `<div class="card" style="margin-bottom:16px"><h3>${ic('send')}Your offers</h3><div class="scroll"><table class="stack"><thead><tr><th>Demand</th><th>Slot</th><th class="n">Price</th><th class="n">Capacity</th><th>Status</th><th></th></tr></thead><tbody>${mine.map(o=>{const d=D(o.d);return`<tr><td><b>${esc(d.dish)}</b><div class="small mute">${esc(d.campus)} · ${pledges(d)}/${d.min} pledged</div></td><td>${SLOTS[d.slot]}</td><td class="n">${inr(o.price)}</td><td class="n">${o.status==='live'||o.status==='soldout'?`${o.sold}/${o.cap} sold`:o.cap}</td><td>${pill(oLabel[o.status])}${o.reason&&o.status!=='pending'?`<div class="small mute" style="margin-top:4px">Ops: ${esc(o.reason)}</div>`:''}</td><td>${o.status==='pending'?`<div class="row" style="gap:4px"><button class="btn sm sec" data-act="offer" data-id="${o.d}" data-o="${o.id}">Edit</button><button class="btn sm danger" data-act="withdraw" data-id="${o.id}">Withdraw</button></div>`:''}</td></tr>`}).join('')}</tbody></table></div></div>
+ <div class="row between" style="margin-bottom:10px"><h2 style="font-size:20px">Open demand on ${esc(S.campus)}</h2>${DEMO}</div>
+ ${open.length?`<div class="grid g2">${open.map(d=>`<article class="card dcard"><div class="top"><div><h3>${esc(d.dish)}</h3><div class="small mute">${esc(d.cat)} · ${d.qty>1?d.qty+' servings':'1 serving'}</div></div>${pill(dStatus(d))}</div><div class="meta"><span>${ic('clock')}${SLOTS[d.slot]}, ${day(d.day)}</span><span>${ic('indian-rupee')}Target ${inr(d.target)}</span><span>${ic('hourglass')}${d.exp===0?'Expires today':'Expires '+day(d.exp)}</span></div><div><div class="row between small"><b>${pledges(d)} students pledged</b><span class="mute">minimum ${d.min}</span></div><div class="bar ${pledges(d)>=d.min?'ok':''}"><i style="width:${Math.min(100,pledges(d)/d.min*100)}%"></i></div></div>${d.note?`<div class="small mute">“${esc(d.note)}”</div>`:''}<div><button class="btn sm" data-act="offer" data-id="${d.id}">${ic('send')}Submit offer</button></div></article>`).join('')}</div>`:`<div class="card">${empty('inbox','No open demand on this campus that you have not already answered.')}</div>`}`};
+
+function offerModal(did,oid){const d=D(did),o=oid?S.offers.find(x=>x.id===oid):null;modal(o?'Edit offer':'Submit offer',`<p style="margin-top:0"><b>${esc(d.dish)}</b> · ${esc(d.campus)} · ${pledges(d)} pledged · target ${inr(d.target)}</p><form class="f" data-form="offer" data-id="${did}" data-o="${oid||''}" novalidate><div class="two"><label>Price per serving (₹)<input name="price" type="number" min="1" value="${o?o.price:d.target}"></label><label>Capacity (servings)<input name="cap" type="number" min="1" max="500" value="${o?o.cap:Math.max(d.min,pledges(d))}"></label></div><div class="two"><label>Fulfilment window<input value="${SLOTS[d.slot]}, ${day(d.day)}" readonly aria-readonly="true" style="background:var(--chip)"></label><label>Offer valid for<select name="expH">${[6,12,24,48].map(h=>`<option value="${h}" ${(o?o.expH:24)===h?'selected':''}>${h} hours</option>`).join('')}</select></label></div><label>Serving & terms<textarea name="terms" maxlength="240" placeholder="Portion size, what's included, cancellation terms">${esc(o?.terms||'')}</textarea></label><div class="err" id="ferr" role="alert"></div><p class="note" style="margin:0">${ic('info')}Window is fixed to the students' chosen slot so demand from different slots is never merged. Ops reviews every offer before it can launch.</p></form>`,`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="submit" data-f="offer">${o?'Save changes':'Submit offer'}</button>`)}
+
+let CP={type:'',status:'',sort:'roas'};
+V['p-campaigns']=()=>{let cs=CAMPS.map(c=>({...c,roas:c.sales/c.spend}));if(CP.type)cs=cs.filter(c=>c.type===CP.type);if(CP.status)cs=cs.filter(c=>c.status===CP.status);cs.sort((a,b)=>b[CP.sort]-a[CP.sort]);const T=cs.reduce((s,c)=>({spend:s.spend+c.spend,ord:s.ord+c.ord,sales:s.sales+c.sales}),{spend:0,ord:0,sales:0});
+ return ph('Campaign Performance','What each campaign is credited with, kept honest: attributed is not the same as extra.')+
+ `<div class="filters"><select id="ctype" aria-label="Campaign type"><option value="">All types</option>${[...new Set(CAMPS.map(c=>c.type))].map(t=>`<option ${CP.type===t?'selected':''}>${t}</option>`).join('')}</select><select id="cstat" aria-label="Status"><option value="">All statuses</option>${['Active','Paused','Ended'].map(t=>`<option ${CP.status===t?'selected':''}>${t}</option>`).join('')}</select><select id="csort" aria-label="Sort"><option value="roas" ${CP.sort==='roas'?'selected':''}>Sort by reported ROAS</option><option value="spend" ${CP.sort==='spend'?'selected':''}>Sort by spend</option><option value="ord" ${CP.sort==='ord'?'selected':''}>Sort by attributed orders</option></select></div>
+ <div class="grid g4">${[['Spend',inr(T.spend)],['Attributed orders',num(T.ord)],['Attributed sales',inr(T.sales)],['Reported ROAS',T.spend?(T.sales/T.spend).toFixed(2)+'×':'–']].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('')}</div>
+ <div class="card scroll" style="margin-top:16px;padding:6px 8px">${cs.length?`<table class="stack"><thead><tr><th>Campaign</th><th>Type</th><th>Status</th><th class="n">Spend</th><th class="n">Attributed orders</th><th class="n">Attributed sales</th><th class="n">Reported ROAS</th><th>Signal</th></tr></thead><tbody>${cs.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="small mute">${esc(c.item)}</div></td><td>${c.type}</td><td>${pill([c.status,c.status==='Active'?'ok':''])}</td><td class="n">${inr(c.spend)}</td><td class="n">${num(c.ord)}</td><td class="n">${inr(c.sales)}</td><td class="n"><b>${c.roas.toFixed(2)}×</b></td><td>${c.roas<1.5?'<span class="pill warn">Review: low reported return</span>':c.type==='Discount'?'<span class="pill info">Check margin after discount</span>':'<span class="pill">No flag</span>'}</td></tr>`).join('')}</tbody></table>`:empty('search-x','No campaigns match.')}</div>
+ <div class="card" style="margin-top:16px;background:var(--warnbg);border-color:transparent"><h3 style="color:var(--warn)">${ic('triangle-alert')}Incrementality not measured in this demo</h3><p style="margin:0">Attributed orders include customers who might have ordered anyway. Proving extra orders needs a holdout test (some students not shown the ad). That is a Pro-tier concept, not built here. Flag rule: reported ROAS below 1.5×.</p></div><div style="margin-top:8px">${DEMO}</div>`};
+
+V['p-plan']=()=>{const P=[['basic','Basic','Included','Always free for partners',['Overview KPIs and daily orders','Menu table: orders and sales','Campus demand cards and offers']],['growth','Growth','₹999 / month','Concept-test price, hypothesis only',['Everything in Basic','Organic vs ad-attributed split per item','Honest-seller and menu action rules','Food-cost entry and contribution view']],['pro','Pro','₹2,499 / month','Concept-test price, hypothesis only',['Everything in Growth','Campaign holdout tests (coming later)','Campus demand by slot, 4-week view','Priority Campus Drop slots']]];
+ return ph('Growth Plan','Analytics paid for by restaurants that want to stop guessing. Students are never charged for any of it.')+
+ `<div class="plans">${P.map(p=>`<div class="card plan ${S.plan===p[0]?'sel':''}"><div class="row between"><h3 style="margin:0;font-size:20px">${p[1]}</h3>${S.plan===p[0]?'<span class="pill or">Current (demo)</span>':''}</div><div><div class="price">${p[2]}</div><div class="small mute">${p[3]}</div></div><ul>${p[4].map(f=>`<li>${f}</li>`).join('')}</ul><button class="btn ${S.plan===p[0]?'sec':''}" data-act="plan" data-v="${p[0]}" ${S.plan===p[0]?'disabled':''}>${S.plan===p[0]?'Selected':'Select '+p[1]}</button></div>`).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3>${ic('wallet')}Why this is extra revenue, not a new fee on students</h3><p style="margin:0">The dashboard is built from orders Swiggy already processes. Restaurants that see which items sell organically can cut wasted ad spend, and pay a subscription for that clarity. It sits beside today's commission and ads model rather than replacing it.</p><p class="note">${ic('info')}No payment is collected. Prices are hypotheses for a willingness-to-pay test, not Swiggy pricing.</p></div>`};
+
+/* ---------- OPS ---------- */
+V['o-campus']=()=>{const ds=S.demands.filter(d=>d.campus===S.campus);const act=ds.filter(d=>d.exp>=0);const cats=[...new Set(ds.map(d=>d.cat))];const cell=(c,s)=>ds.filter(d=>d.cat===c&&d.slot===s).reduce((a,d)=>a+pledges(d),0);const mx=Math.max(1,...cats.flatMap(c=>SLOTS.map((_,s)=>cell(c,s))));
+ const launched=ds.filter(d=>offersOf(d).some(o=>['live','soldout','expired'].includes(o.status)));const parts=new Set(S.offers.filter(o=>ds.some(d=>d.id===o.d)&&o.status!=='withdrawn').map(o=>o.m));
+ return ph(`${esc(S.campus)} overview`,'Aggregated demand only. No student names, no individual histories.')+
+ `<div class="grid g4">${[['Active demand cards',act.length],['Total pledges',num(act.reduce((s,d)=>s+pledges(d),0))],['Demand → drop conversion',pct(launched.length/Math.max(1,ds.length))],['Participating merchants',parts.size+' of '+MERCH.length]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('')}</div>
+ <div class="card scroll" style="margin-top:16px"><div class="row between"><h3 style="margin:0">${ic('grid-3x3')}Pledges by category and time slot</h3>${DEMO}</div><table class="heat" style="margin-top:10px;min-width:560px"><thead><tr><th>Category</th>${SLOTS.map(s=>`<th style="text-align:center">${s}</th>`).join('')}</tr></thead><tbody>${cats.map(c=>`<tr><td style="text-align:left;font-weight:600;border:0">${c}</td>${SLOTS.map((_,s)=>{const v=cell(c,s);return`<td style="background:${v?`color-mix(in srgb,#FC8019 ${15+v/mx*75}%,transparent)`:'var(--chip)'}">${v||''}</td>`}).join('')}</tr>`).join('')}</tbody></table><p class="note">${ic('info')}Each slot is counted separately; slots are never silently combined.</p></div>
+ <div class="card" style="margin-top:16px"><h3>${ic('list')}Active demand</h3><div class="scroll"><table class="stack"><thead><tr><th>Dish</th><th>Slot</th><th class="n">Pledges</th><th class="n">Target</th><th>Status</th></tr></thead><tbody>${act.map(d=>`<tr><td><b>${esc(d.dish)}</b><div class="small mute">${esc(d.cat)}</div></td><td>${SLOTS[d.slot]}</td><td class="n">${pledges(d)}/${d.min}</td><td class="n">${inr(d.target)}</td><td>${pill(dStatus(d))}</td></tr>`).join('')}</tbody></table></div></div>`};
+
+V['o-drops']=()=>{const os=S.offers.filter(o=>D(o.d).campus===S.campus&&o.status!=='withdrawn');const q=os.filter(o=>o.status==='pending'),ap=os.filter(o=>o.status==='approved'),done=os.filter(o=>['live','soldout','expired','rejected'].includes(o.status));
+ const row=o=>{const d=D(o.d),why=canLaunch(o);return`<tr><td><b>${esc(d.dish)}</b><div class="small mute">${esc(M(o.m).name)}</div></td><td>${SLOTS[d.slot]}</td><td class="n">${pledges(d)}/${d.min}</td><td class="n">${inr(o.price)} <span class="small mute">(target ${inr(d.target)})</span></td><td class="n">${o.cap}</td><td>${pill(oLabel[o.status])}</td><td>${o.status==='pending'?`<div class="row" style="gap:4px"><button class="btn sm" data-act="review" data-id="${o.id}" data-v="approve">Approve</button><button class="btn sm danger" data-act="review" data-id="${o.id}" data-v="reject">Reject</button></div>`:o.status==='approved'?`<button class="btn sm" data-act="launch" data-id="${o.id}" ${why.length?'disabled':''}>${ic('rocket')}Launch drop</button>${why.length?`<div class="small down" style="margin-top:4px">Blocked: ${why.join('; ')}</div>`:''}`:o.reason?`<span class="small mute">${esc(o.reason)}</span>`:''}</td></tr>`};
+ const tbl=(l)=>l.length?`<div class="scroll"><table class="stack"><thead><tr><th>Offer</th><th>Slot</th><th class="n">Pledges</th><th class="n">Price</th><th class="n">Capacity</th><th>Status</th><th>Action</th></tr></thead><tbody>${l.map(row).join('')}</tbody></table></div>`:empty('inbox','Nothing here.');
+ return ph('Demand & Drops','Review restaurant offers against student demand. Launch only when the rules pass.')+
+ `<div class="card"><h3>${ic('inbox')}Review queue (${q.length})</h3>${tbl(q)}</div><div class="card" style="margin-top:16px"><h3>${ic('rocket')}Approved, ready to launch (${ap.length})</h3>${tbl(ap)}<p class="note">${ic('info')}Launch rule: offer approved, pledges ≥ minimum, capacity ≥ 1, offer not expired.</p></div><div class="card" style="margin-top:16px"><h3>${ic('archive')}Decided</h3>${tbl(done)}</div>
+ <div class="card" style="margin-top:16px"><h3>${ic('scroll-text')}Audit trail</h3><div class="list">${S.audit.slice(0,12).map(a=>`<div class="small"><b>${esc(a.msg)}</b><div class="mute">${esc(a.who)} · ${when(a.t)}</div></div>`).join('')}</div></div>`};
+function reviewModal(id,v){const o=S.offers.find(x=>x.id===id),d=D(o.d);modal(v==='approve'?'Approve offer':'Reject offer',`<p style="margin-top:0"><b>${esc(M(o.m).name)}</b> on <b>${esc(d.dish)}</b>: ${inr(o.price)} × ${o.cap}, ${SLOTS[d.slot]}. Students' target ${inr(d.target)}, ${pledges(d)}/${d.min} pledged.</p><form class="f" data-form="review" data-id="${id}" data-v="${v}" novalidate><label>Reason (required, shown to the restaurant)<textarea name="reason" maxlength="200" placeholder="${v==='approve'?'e.g. Price within 10% of target, capacity covers pledges':'e.g. Price 40% above target; resubmit closer to target'}"></textarea></label><div class="err" id="ferr" role="alert"></div></form>`,`<button class="btn sec" data-act="close">Cancel</button><button class="btn ${v==='reject'?'danger':''}" data-act="submit" data-f="review">${v==='approve'?'Approve':'Reject'}</button>`)}
+
+V['o-health']=()=>ph('Merchant Health','Operational reliability per partner. Issues are attributed to a restaurant only when the record says so.')+
+ `<div class="card scroll" style="padding:6px 8px"><table class="stack"><thead><tr><th>Merchant</th><th class="n">Availability</th><th class="n">Stockouts (30d)</th><th class="n">Prep on time</th><th class="n">Missing-item incidents</th><th class="n">Avg resolution</th><th>Flag</th></tr></thead><tbody>${HEALTH.map(h=>`<tr><td><b>${esc(M(h.m).name)}</b></td><td class="n ${h.av<93?'down':''}">${h.av}%</td><td class="n">${h.so}</td><td class="n ${h.prep<96?'down':''}">${h.prep}%</td><td class="n">${h.miss}</td><td class="n">${h.res} h</td><td>${h.av<93?'<span class="pill warn">Stock reliability</span>':h.prep<96?'<span class="pill warn">Prep time</span>':'<span class="pill ok">Healthy</span>'}</td></tr>`).join('')}</tbody></table></div><div class="row between" style="margin-top:8px"><p class="note" style="margin:0">${ic('info')}Flags: availability under 93% or on-time prep under 96%. Thresholds are demo assumptions.</p>${DEMO}</div>
+ <div class="card" style="margin-top:16px"><h3>${ic('git-branch')}Who caused what, last 30 days (demo incidents)</h3>${(()=>{const c={};S.incidents.forEach(i=>c[i.party]=(c[i.party]||0)+1);const mx=Math.max(...Object.values(c));return Object.entries(c).map(([k,v])=>`<div class="row" style="margin:8px 0;flex-wrap:nowrap"><span style="width:200px;flex:none" class="small">${esc(k)}</span><div class="bar" style="flex:1;height:14px"><i style="width:${v/mx*100}%"></i></div><b style="width:24px;text-align:right">${v}</b></div>`).join('')})()}</div>`;
+
+let FP={party:'',status:''};
+V['o-fairplay']=()=>{let is=S.incidents.slice();if(FP.party)is=is.filter(i=>i.party===FP.party);if(FP.status)is=is.filter(i=>i.status===FP.status);const ap=S.appeals;
+ return ph('FairPlay','Every incident is tied to a cause, explained, and open to appeal. No opaque customer score, no automatic blocks.')+
+ `<div class="grid g3" style="margin-bottom:16px"><div class="card"><h3>${ic('user')}Customer-side signal</h3><p class="small" style="margin:0">Counts only events where misuse is <b>verified</b> by a reviewer. Three in 90 days opens a human review with notice to the customer. It never blocks on its own.</p></div><div class="card"><h3>${ic('store')}Merchant-side signal</h3><p class="small" style="margin:0">Stockouts, missing items, prep delays and cancellations attributed to the restaurant by kitchen or packing records.</p></div><div class="card"><h3>${ic('bike')}Delivery-side signal</h3><p class="small" style="margin:0">Late, cancelled or damaged in transit, attributed from rider logs. Never counted against customers or restaurants.</p></div></div>
+ ${ap.length?`<div class="card" style="margin-bottom:16px"><h3>${ic('user-check')}Appeals in human review (${ap.filter(a=>a.status==='Under human review').length})</h3><div class="list">${ap.map(a=>`<div class="li"><span class="ico">${ic('file-text')}</span><div class="grow"><b>${esc(a.inc)} · ${esc(a.type)}</b><span class="small mute">${esc(a.text)} · ${esc(a.by)} · ${when(a.t)}</span>${a.note?`<div class="small">Reviewer note: ${esc(a.note)}</div>`:''}</div>${a.status==='Under human review'?`<button class="btn sm" data-act="decide" data-id="${a.id}">Record decision</button>`:pill([a.status,a.status==='Upheld'?'ok':'bad'])}</div>`).join('')}</div></div>`:''}
+ <div class="filters"><select id="fparty" aria-label="Attributed party"><option value="">All parties</option>${[...new Set(S.incidents.map(i=>i.party))].map(p=>`<option ${FP.party===p?'selected':''}>${esc(p)}</option>`).join('')}</select><select id="fstat" aria-label="Status"><option value="">All statuses</option>${[...new Set(S.incidents.map(i=>i.status))].map(p=>`<option ${FP.status===p?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
+ <div class="card scroll" style="padding:6px 8px">${is.length?`<table class="stack"><thead><tr><th>Incident</th><th>Date</th><th>Attributed to</th><th>Evidence</th><th>Status</th><th></th></tr></thead><tbody>${is.map(i=>{const a=S.appeals.find(x=>x.inc===i.id);return`<tr><td><b>${esc(i.id)}</b><div class="small">${esc(i.title)}</div><div class="small mute">${esc(i.who)}</div></td><td>${day(i.d)}</td><td>${esc(i.party)}</td><td class="small">${esc(i.evidence)}</td><td>${pill([a?'Appeal: '+a.status:i.status,a?'info':i.status==='Resolved'?'ok':'warn'])}</td><td><button class="btn sm sec" data-act="incident" data-id="${i.id}">Open</button></td></tr>`}).join('')}</tbody></table>`:empty('search-x','No incidents match.')}</div><div style="margin-top:8px">${DEMO}</div>`};
+function incidentModal(id){const i=S.incidents.find(x=>x.id===id),a=S.appeals.find(x=>x.inc===id);modal(`${esc(i.id)} · ${esc(i.title)}`,`<div class="grid" style="gap:14px"><div class="row">${pill([i.status,i.status==='Resolved'?'ok':'warn'])}<span class="small mute">${day(i.d)} · ${esc(i.who)}</span></div>
+ <div><b>Attributed to: ${esc(i.party)}</b><div class="small mute">Basis: ${esc(i.evidence)}</div></div>
+ <div class="tl"><div>Order issue reported</div><div>Records checked: kitchen log, packing scan, rider log</div><div>${esc(i.status==='Resolved'?'Resolved: ':'Next: ')}${esc(i.next)}</div>${a?`<div>Appeal (${esc(a.type)}): ${esc(a.status)}</div>`:''}</div>
+ <table><tbody><tr><td class="mute">Customer-side signal</td><td>${esc(i.cside)}</td></tr><tr><td class="mute">Merchant-side signal</td><td>${esc(i.mside)}</td></tr><tr><td class="mute">Policy basis</td><td>Illustrative policy, not Swiggy policy: an issue is counted against a party only when a record ties it to them; unclear cases stay unattributed.</td></tr></tbody></table>
+ ${a?'':`<form class="f" data-form="appeal" data-id="${id}" data-by="ops" novalidate><b>Log an appeal received by phone or chat</b><label>Evidence type<select name="type"><option>Photo of item received</option><option>Order bill / packaging label</option><option>Kitchen or rider log</option><option>Other explanation</option></select></label><label>Summary<textarea name="text" maxlength="400" placeholder="What the party says happened"></textarea></label><div class="err" id="ferr" role="alert"></div></form>`}</div>`,a?`<button class="btn sec" data-act="close">Close</button>`:`<button class="btn sec" data-act="close">Close</button><button class="btn" data-act="submit" data-f="appeal">Submit appeal for review</button>`)}
+
+V['o-pilot']=()=>{const ds=S.demands.filter(d=>d.campus===S.campus);const lau=S.offers.filter(o=>['live','soldout','expired'].includes(o.status)&&ds.some(d=>d.id===o.d));const sold=lau.reduce((s,o)=>s+o.sold,0),pl=lau.reduce((s,o)=>s+pledges(D(o.d)),0);
+ const bs=[...S.pastBaskets.filter(b=>b.code.startsWith(S.campus[0])).map(b=>b.sub)];if(S.basket?.status==='confirmed'){bs.push(S.basket.parts.reduce((s,p)=>s+Object.entries(p.items).reduce((a,[k,q])=>a+BITEMS.find(i=>i.id===k).price*q,0),0))}
+ const mp=new Set(S.offers.filter(o=>o.status!=='withdrawn'&&ds.some(d=>d.id===o.d)).map(o=>o.m)).size;const res=S.incidents.filter(i=>i.hrs!=null).map(i=>i.hrs).sort((a,b)=>a-b);const med=res.length?res[Math.floor(res.length/2)]:0;
+ const K=[['Pledge → confirmed conversion',pl?pct(sold/pl):'–','Servings confirmed in launched drops ÷ pledges on those demand cards.',`${sold} of ${pl}`],['Drop fulfilment success','92%','Completed drops delivered inside the promised window. Seeded demo history: 11 of 12.','demo history'],['Average basket size',bs.length?inr(bs.reduce((a,b)=>a+b,0)/bs.length):'–','Mean subtotal of confirmed Mega Baskets on this campus.',`${bs.length} baskets`],['Merchant participation',`${mp} of ${MERCH.length}`,'Merchants with at least one offer (any status except withdrawn) on this campus.',''],['Dashboard engagement','3 of 4','Partners opening the dashboard at least twice a week. Seeded demo figure.','demo'],['Median incident resolution',med+' h','Median hours from report to resolution for resolved incidents.',`${res.length} resolved`]];
+ return ph('Pilot Metrics',`Scorecard for a one-campus pilot. Use the campus selector at the top to switch.`)+`<div class="grid g3">${K.map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="small mute" style="margin-top:6px">${k[2]}</div>${k[3]?`<div class="small" style="margin-top:6px;font-weight:700">${k[3]}</div>`:''}</div>`).join('')}</div>
+ <div class="card" style="margin-top:16px"><h3>${ic('route')}Pilot plan</h3><div class="grid g4" style="gap:10px">${[['Discover','Student and restaurant interviews; map slots and price points'],['Test demand','Pledges for 5 dishes across 5 slots; measure conversion'],['Test fulfilment','One Campus Drop and one Mega Basket with a single partner'],['Test merchant value','Show the dashboard; test willingness to pay for Growth'],['Evaluate','Economics, reliability, trust and repeat use before scaling']].map((s,i)=>`<div style="border-top:3px solid ${i<2?'#FC8019':'var(--line)'};padding-top:8px"><b>${s[0]}</b><div class="small mute">${s[1]}</div></div>`).join('')}</div></div><p class="note">${ic('info')}All figures are simulated. Nothing here is a survey result or forecast.</p>`};
+
+/* ---------- CAMPUS PODS ---------- */
+const P=id=>S.pods.find(p=>p.id===id);
+function podSvg(p){const L=LOGO?`<rect x="22" y="18" width="46" height="46" rx="10" fill="#fff"/><image href="${LOGO}" x="22" y="18" width="46" height="46"/>`:`<rect x="22" y="18" width="46" height="46" rx="10" fill="#1B1E24"/><path d="M30 41h7l4-10 6 20 4-10h7" stroke="#FC8019" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const row=(c,y,glass,glow)=>p.slots.filter(x=>x.c===c).map((x,i)=>{const X=26+i*72;return`<rect x="${X}" y="${y}" width="64" height="62" rx="8" fill="${glass}"/><rect x="${X+4}" y="${y+4}" width="56" height="54" rx="6" fill="${glow}" opacity="${x.stock?'.28':'.06'}"/><text x="${X+8}" y="${y+18}" font-size="11" font-weight="800" fill="#fff">${x.id}</text><text x="${X+8}" y="${y+52}" font-size="10" fill="#fff" opacity=".85">${x.stock?x.stock+' left':'empty'}</text><rect x="${X+56}" y="${y+26}" width="3" height="12" rx="1.5" fill="#fff" opacity=".7"/>`}).join('');
+ return `<svg viewBox="0 0 260 370" role="img" aria-label="Illustration of ${esc(p.name)}, a three-compartment smart pod" style="width:100%;max-width:290px;display:block;margin:auto">
+ <rect x="16" y="352" width="228" height="10" rx="5" fill="#000" opacity=".12"/><rect x="10" y="6" width="240" height="346" rx="20" fill="#FC8019"/><rect x="10" y="6" width="240" height="72" rx="20" fill="#E86F0C"/>
+ ${L}<text x="78" y="38" font-size="18" font-weight="800" fill="#fff">Campus Pods</text><text x="78" y="56" font-size="11" fill="#fff" opacity=".9">${esc(p.spot)}</text>
+ <text x="26" y="98" font-size="10" font-weight="800" fill="#fff" opacity=".9">HOT ${p.temp.H}°C</text>${row('H',104,'#3A160C','#FF6B3D')}
+ <text x="26" y="184" font-size="10" font-weight="800" fill="#fff" opacity=".9">CHILLED ${p.temp.C}°C</text>${row('C',190,'#0C2333','#6EC6FF')}
+ <text x="26" y="270" font-size="10" font-weight="800" fill="#fff" opacity=".9">SHELF</text>${row('A',276,'#22252B','#FFFFFF')}
+ </svg>`}
+function qrSvg(seed){const r=rng(seed),n=25,c=[];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7;if(f(0,0)||f(n-7,0)||f(0,n-7))continue;if(r()<.48)c.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`)}
+ const fd=(a,b)=>`<rect x="${a}" y="${b}" width="7" height="7"/><rect x="${a+1}" y="${b+1}" width="5" height="5" fill="#fff"/><rect x="${a+2}" y="${b+2}" width="3" height="3"/>`;
+ return `<svg class="qr" viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="Demo QR code, not payable"><g fill="#1B1E24">${c.join('')}${fd(0,0)}${fd(n-7,0)}${fd(0,n-7)}</g></svg>`}
+V['s-pods']=()=>{const ps=S.pods.filter(p=>p.campus===S.campus);let p=P(S.podSel);if(!p||p.campus!==S.campus)p=ps[0];
+ return ph('Campus Pods','Hot, chilled and shelf compartments around campus, stocked by Swiggy restaurant partners. Scan the QR, pay, and your door unlocks. Open 24×7, no rider, no wait.')+
+ (p?`<div class="tabs" role="group" aria-label="Choose pod">${ps.map(x=>`<button data-act="podtab" data-id="${x.id}" aria-pressed="${x.id===p.id}">${esc(x.name)}</button>`).join('')}</div>
+ <div class="pod-wrap"><div class="card">${podSvg(p)}<div class="meta" style="justify-content:center;margin-top:12px"><span>${ic('map-pin')}${esc(p.spot)}</span><span>${ic('clock')}Open 24×7</span></div><div style="text-align:center;margin-top:6px">${DEMO}</div></div>
+ <div class="card">${['H','C','A'].map(c=>`<div class="comp"><h4>${ic(COMP[c][1])}${COMP[c][0]} · ${COMP[c][2]}</h4>${p.slots.filter(x=>x.c===c).map(x=>{const nt=S.notify.includes(p.id+x.id);return`<div class="pitem"><span class="cd ${c}">${x.id}</span><div><b>${esc(x.item)}</b><div class="small mute">${esc(M(x.m).name)} · ${x.stock?x.stock+' left':'Sold out'}</div></div><div class="row" style="gap:8px;flex-wrap:nowrap"><b>${inr(x.price)}</b>${x.stock?`<button class="btn sm" data-act="podbuy" data-id="${p.id}" data-s="${x.id}">${ic('scan-line')}Buy</button>`:`<button class="btn sm sec" data-act="podnotify" data-id="${p.id}" data-s="${x.id}" aria-pressed="${nt}">${nt?ic('bell-ring')+'Notifying':ic('bell')+'Notify me'}</button>`}</div></div>`}).join('')}</div>`).join('')}</div></div>`:`<div class="card">${empty('box','No pods on this campus yet.')}</div>`)+
+ `<div class="card" style="margin-top:16px"><h3>${ic('workflow')}How a Pod works</h3><div class="steps">${[['Restaurants stock it','Partners load fresh items each evening and night, priced by them'],['The Pod keeps it right','Hot stays at 60°C or above, chilled at 5°C or below, both logged'],['Scan and pay','Scan the QR on the Pod or buy in the app with UPI'],['Door unlocks','The paid compartment opens with a 4-digit code. Grab and go']].map(s=>`<div><b>${s[0]}</b><span class="small mute">${s[1]}</span></div>`).join('')}</div><p class="note">${ic('info')}Pods also act as lockers for Campus Drops: choose a Pod as pickup when you confirm a drop.</p></div>
+ <div class="card" style="margin-top:16px"><h3>${ic('history')}Your Pod pickups</h3>${S.podOrders.length?`<div class="list">${S.podOrders.map(o=>`<div class="li"><span class="ico">${ic('box')}</span><div class="grow"><b>${esc(o.item)} · ${inr(o.price)}</b><span class="small mute">${esc(P(o.pod).name)} · door ${o.door} · code ${o.code} · ${when(o.t)}</span></div><span class="pill ok">Demo</span></div>`).join('')}</div>`:empty('box','No pickups yet.')}</div>`};
+function podBuy(pid,sid,paid){const p=P(pid),x=p.slots.find(s=>s.id===sid);
+ if(!paid)return modal('Scan to pay',`<div style="text-align:center"><div class="row" style="justify-content:center;gap:10px">${mark(30)}<b style="font-size:18px">${esc(x.item)}</b></div><div class="mute small">${esc(p.name)} · door ${x.id} · ${esc(M(x.m).name)}</div><div style="font-size:30px;font-weight:800;margin-top:8px">${inr(x.price)}</div>${qrSvg(x.price*31+x.id.charCodeAt(0)+x.id.charCodeAt(1))}<p class="small mute" style="margin:4px 0 0">Demo QR, not payable. In the real Pod this QR sits on the door panel and opens UPI.</p><div class="err" id="ferr" role="alert"></div></div>`,`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="podpay" data-id="${pid}" data-s="${sid}">${ic('smartphone')}Simulate UPI payment</button>`);
+ if(x.stock<1){$('#ferr').textContent='Just sold out. Pick another item.';return}
+ x.stock--;x.sold++;const code=String(1000+Math.floor(Math.random()*9000));S.podOrders.unshift({pod:pid,slot:sid,item:x.item,price:x.price,code,door:x.id,t:Date.now()});log(`Bought ${x.item} from ${p.name} (demo)`);render();
+ modal('Door unlocked',`<div class="unlock"><div class="small" style="font-weight:700">Door ${x.id} at ${esc(p.name)} is open</div><div class="big">${code}</div><div class="small">Code valid for 2 minutes · ${esc(x.item)}</div></div><p class="note">${ic('shield')}Demo only: no money moved and no real door was opened.</p>`,`<button class="btn" data-act="close">Done</button>`)}
+V['o-pods']=()=>{const ps=S.pods.filter(p=>p.campus===S.campus);const all=ps.flatMap(p=>p.slots);const units=all.reduce((s,x)=>s+x.sold,0),rev=all.reduce((s,x)=>s+x.sold*x.price,0);const tf=p=>[p.temp.H<60?'Hot below 60°C':'',p.temp.C>5?'Chilled above 5°C':''].filter(Boolean);const alerts=ps.reduce((s,p)=>s+tf(p).length+p.slots.filter(x=>x.stock<=2).length,0);
+ return ph('Pod Network','Every Pod on this campus: temperature, stock and sales. Restock before it runs out, and fix temperature before it becomes a safety issue.')+
+ `<div class="grid g4">${[['Pods live',ps.length],['Units sold today',num(units)],['Pod sales today',inr(rev)],['Open alerts',alerts]].map(k=>`<div class="card kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div></div>`).join('')}</div>
+ <div class="grid g2" style="margin-top:16px">${ps.map(p=>{const low=p.slots.filter(x=>x.stock<=2);const t=tf(p);return`<div class="card"><div class="row between"><h3 style="margin:0">${ic('box')}${esc(p.name)}</h3>${t.length||low.length?'<span class="pill warn">Needs attention</span>':'<span class="pill ok">Healthy</span>'}</div><div class="small mute" style="margin-bottom:10px">${esc(p.spot)}</div>
+ <div class="grid g3" style="gap:10px"><div><div class="mute small">Hot</div><b class="${p.temp.H<60?'down':''}">${p.temp.H}°C</b></div><div><div class="mute small">Chilled</div><b class="${p.temp.C>5?'down':''}">${p.temp.C}°C</b></div><div><div class="mute small">Sold today</div><b>${p.slots.reduce((s,x)=>s+x.sold,0)}</b></div></div>
+ <div style="margin-top:12px">${p.slots.map(x=>`<div class="row" style="margin:5px 0;flex-wrap:nowrap"><span class="cd ${x.c}" style="width:30px;height:24px;border-radius:6px;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:800;flex:none">${x.id}</span><span class="small" style="width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.item)}</span><div class="bar ${x.stock>2?'ok':''}" style="flex:1"><i style="width:${x.stock/x.cap*100}%"></i></div><b class="small" style="width:34px;text-align:right">${x.stock}/${x.cap}</b></div>`).join('')}</div>
+ ${t.length?`<p class="err" style="margin:10px 0 0">${t.join(' · ')}: check the unit and pull hot items older than 2 hours.</p>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn sm" data-act="podrestock" data-id="${p.id}" ${low.length?'':'disabled'}>${ic('refresh-cw')}Restock ${low.length} low slot${low.length===1?'':'s'}</button>${t.length?`<button class="btn sm sec" data-act="podfix" data-id="${p.id}">${ic('thermometer')}Log temperature fixed</button>`:''}</div></div>`}).join('')||`<div class="card">${empty('box','No pods on this campus.')}</div>`}</div>
+ <p class="note">${ic('info')}Rules: low stock = 2 or fewer; hot must stay at 60°C or above and chilled at 5°C or below. Readings are demo values, not live sensors.</p>`};
+
+/* ---------- CONCEPT ---------- */
+V['x-concept']=()=>{const MODS=[['sparkles','Personal Wrapped','Each student\'s own year in food, as a shareable story. Private by default.','s-wrapped'],['radio','Campus Pulse feed','What the campus orders, by time slot, anonymised. Nobody\'s name, ever.','s-home'],['hand-coins','Food Exchange & Drops','Students pledge a dish, price and slot. Restaurants bid. Enough pledges make a Campus Drop.','s-exchange'],['shopping-basket','Mega Basket','Friends pool one order with one cutoff and split the fee.','s-basket'],['box','Campus Pods','Hot, chilled and shelf lockers on campus. Scan, pay, grab, 24×7.','s-pods',1],['chart-column-big','Merchant Growth Intelligence','Honest best sellers: organic vs ad-driven sales, so restaurants stop wasting ad money.','p-menu'],['scale','FairPlay','A fair return-meter: only verified misuse counts, every case explained and appealable.','o-fairplay']];
+ const pod=S.pods[0];
+ return `<section class="cx-hero"><div><div class="row" style="gap:12px;margin-bottom:18px">${mark(52)}<span style="font-weight:800;font-size:20px">Campus Pulse <span style="color:#FC8019">for Swiggy</span></span></div><h1>One campus layer that turns student cravings into orders restaurants can plan for.</h1><p>Students get food that fits their day and their budget. Restaurants get demand before they cook, and the truth about what sells. Swiggy gets denser orders, a new B2B revenue line and a brand you can see on campus.</p><div class="row" style="margin-top:20px"><button class="btn" data-act="role" data-v="student">${ic('play')}Try the student app</button><button class="btn sec" data-act="role" data-v="partner" style="background:#2B2E35;color:#fff;border-color:#3A3D44">${ic('store')}Restaurant dashboard</button></div></div><div>${podSvg(pod)}</div></section>
+ <div class="grid g3"><div class="card"><h3>${ic('graduation-cap')}Students</h3><p style="margin:0">Order at the same times (after class, 11 PM, exams), alone, at full delivery cost. Nothing on campus at 2 AM.</p></div><div class="card"><h3>${ic('store')}Restaurants</h3><p style="margin:0">Can't see campus demand coming. Spend on ads without knowing which items sell on their own.</p></div><div class="card"><h3>${ic('bike')}Swiggy</h3><p style="margin:0">Hundreds of small, scattered orders to the same hostels. High last-mile cost, low merchant loyalty.</p></div></div>
+ <h2 style="font-size:26px;margin:30px 0 14px">Seven modules, one system</h2><div class="grid g3">${MODS.map(m=>`<div class="card mod ${m[4]?'new':''}"><span class="ico">${ic(m[0])}</span><div class="row between"><h3 style="margin:0">${m[1]}</h3>${m[4]?'<span class="pill or">New</span>':''}</div><p style="margin:0" class="small">${m[2]}</p><a class="btn link" href="#${m[3]}" style="align-self:flex-start">Open in prototype ${ic('arrow-right')}</a></div>`).join('')}</div>
+ <div class="card" style="margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;align-items:center"><div><span class="pill or">Where Campus Pods came from</span><h2 style="font-size:28px;margin:12px 0">We saw it work at Masters' Union.</h2><p style="margin:0 0 10px">On a visit to the Masters' Union campus, our team saw BigBasket's own on-site storage units, with heating units and shelves stocked with their items. Students scanned a QR code, paid, and took what they wanted, any time, with nobody staffing it.</p><p style="margin:0 0 10px">It worked because it is right there: no app to open, no delivery wait, no fee. And every unit doubled as a big, branded BigBasket sign in the middle of campus.</p><p style="margin:0"><b>Campus Pods brings that to Swiggy</b>, stocked by Swiggy's own restaurant partners instead of a warehouse: hot meals at 2 AM, Campus Drops dropped into lockers, and a Swiggy-orange Pod in every hostel and library as permanent visual branding.</p></div><div class="steps" style="grid-template-columns:1fr 1fr">${[['For students','Hot food and snacks 24×7, no delivery fee, no waiting for a rider'],['For restaurants','A new sales channel at night, when their kitchen is closed'],['For Swiggy','Orders with zero last-mile cost, and a brand presence on campus'],['For Drops','Pods double as lockers, so drops don\'t need a person at the gate']].map(s=>`<div><b>${s[0]}</b><span class="small mute">${s[1]}</span></div>`).join('')}</div></div>
+ <div class="card" style="margin-top:16px"><h3>${ic('repeat')}The flywheel</h3><div class="flow">${['Wrapped and Pulse bring students back','<i>→</i>','Pledges show demand by slot','<i>→</i>','Restaurants plan Drops and stock Pods','<i>→</i>','Dense orders, lower cost per order','<i>→</i>','Better prices and more trust'].map(x=>x.startsWith('<i>')?x:`<span>${x}</span>`).join('')}</div></div>
+ <div class="card scroll" style="margin-top:16px"><h3>${ic('wallet')}How Swiggy makes money (without charging students more)</h3><table class="stack"><thead><tr><th>Revenue line</th><th>Who pays</th><th>How we would measure it</th></tr></thead><tbody>
+ <tr><td><b>Order contribution from Drops and Baskets</b></td><td>Existing commission on extra orders</td><td>Incremental paid orders, contribution per order</td></tr>
+ <tr><td><b>Merchant analytics subscription</b></td><td>Restaurants: Growth ₹999, Pro ₹2,499 a month (hypotheses)</td><td>Paid conversion, retention, ad spend saved</td></tr>
+ <tr><td><b>Pod slot fees or revenue share</b></td><td>Restaurants stocking Pods (model to test)</td><td>Units per Pod per day, sell-through, waste</td></tr>
+ <tr><td><b>Better ad efficiency</b></td><td>Restaurants spend on ads that work</td><td>Reported ROAS today; holdout tests later</td></tr></tbody></table><p class="note">${ic('info')}Each order is counted once. All prices and figures are assumptions to validate in the pilot, not Swiggy pricing or results.</p></div>
+ <div class="card" style="margin-top:16px"><h3>${ic('route')}Pilot: one campus, eight weeks</h3><div class="steps">${[['Weeks 1–2','Interviews, 3 Pods placed, 4 partner restaurants'],['Weeks 3–4','Pledges for 5 dishes in 5 slots; first Campus Drop'],['Weeks 5–6','Mega Baskets; Pods as Drop lockers'],['Weeks 7–8','Dashboard paywall test; go or no-go on 5 metrics']].map(s=>`<div><b>${s[0]}</b><span class="small mute">${s[1]}</span></div>`).join('')}</div><p style="margin:14px 0 0"><a class="btn link" href="#o-pilot">See the pilot scorecard ${ic('arrow-right')}</a></p></div>`};
+
+/* ---------- events ---------- */
+const val=(f,n)=>f.elements[n]?.value?.trim();
+function fail(msg){const e=$('#ferr');if(e)e.textContent=msg;return false}
+const FORMS={
+ craving(f){const dish=val(f,'dish'),t=+val(f,'target'),q=+val(f,'qty');if(dish.length<3)return fail('Enter a dish name (at least 3 characters).');if(!(t>=30&&t<=1000))return fail('Target price must be between ₹30 and ₹1,000.');if(!(q>=1&&q<=10))return fail('Servings must be 1 to 10.');const slot=+val(f,'slot'),campus=val(f,'campus');
+  if(S.demands.some(d=>d.campus===campus&&d.slot===slot&&d.exp>=0&&d.dish.toLowerCase()===dish.toLowerCase()))return fail('A card for this dish and slot already exists on that campus. Join it instead.');
+  const d={id:uid('d'),dish,cat:val(f,'cat'),qty:q,target:t,campus,day:+val(f,'day'),slot,flex:f.elements.flex.checked,note:val(f,'note'),others:0,mine:true,min:25,exp:3,by:'me'};S.demands.unshift(d);log(`Created craving “${dish}”, ${SLOTS[slot]}`);audit(`New demand card “${dish}” (${campus}, ${SLOTS[slot]})`,'Student · Aarav (demo)');if(campus!==S.campus)S.campus=campus;EX={q:'',cat:'',slot:'',st:''};close();toast('Craving created. You are the first pledge.');return true},
+ confirm(f){const o=S.offers.find(x=>x.id===f.dataset.id),q=+val(f,'qty');if(o.status!=='live')return fail('This drop is no longer open.');if(o.sold+q>o.cap)return fail('Not enough servings left.');o.sold+=q;if(o.sold>=o.cap)o.status='soldout';S.orders.unshift({id:uid('r'),o:o.id,qty:q,t:Date.now(),pickup:val(f,'pickup')});const d=D(o.d);if(!d.mine){d.mine=true}log(`Confirmed ${q} × ${d.dish} (demo order)`);close();toast('Demo order confirmed. No payment taken.');return true},
+ basket(f){const n=val(f,'name');if(n.length<3)return fail('Give the basket a name.');S.basket={name:n,g:val(f,'g'),slot:+val(f,'slot'),code:(S.campus[0]==='N'?'NC-':'SC-')+Math.random().toString(36).slice(2,6).toUpperCase(),parts:[{name:'Aarav',items:{}}],status:'building'};log(`Started Mega Basket “${n}”`);toast('Basket created. Add items and invite friends.');return true},
+ appeal(f){const t=val(f,'text');if(t.length<15)return fail('Please describe what happened (at least 15 characters).');const by=f.dataset.by==='ops'?'Logged by Ops (demo)':'Submitted by student (demo)';S.appeals.unshift({id:uid('a'),inc:f.dataset.id,type:val(f,'type'),text:t,by,t:Date.now(),status:'Under human review',note:''});if(!f.dataset.by)log(`Appealed ${f.dataset.id}`);audit(`Appeal received on ${f.dataset.id}`,by);close();toast('Appeal submitted. Status: under human review.');return true},
+ offer(f){const d=D(f.dataset.id),p=+val(f,'price'),c=+val(f,'cap'),terms=val(f,'terms');if(!(p>0))return fail('Enter a price.');if(p>d.target*1.5)return fail(`Price is more than 50% above the students' target of ${inr(d.target)}.`);if(!(c>=1&&c<=500))return fail('Capacity must be 1 to 500.');if(terms.length<10)return fail('Describe the serving and terms (at least 10 characters).');
+  const oid=f.dataset.o;if(oid){const o=S.offers.find(x=>x.id===oid);Object.assign(o,{price:p,cap:c,expH:+val(f,'expH'),terms});audit(`Bombay Bites Kitchen edited offer on “${d.dish}”`,'Restaurant · Bombay Bites Kitchen (demo)');toast('Offer updated (demo).')}
+  else{S.offers.push({id:uid('o'),d:d.id,m:'m1',price:p,cap:c,sold:0,expH:+val(f,'expH'),cutoff:['5:30 PM','6:30 PM','7:30 PM','8:30 PM','10:30 PM'][d.slot],terms,status:'pending',reason:''});audit(`Bombay Bites Kitchen submitted offer ${inr(p)} × ${c} on “${d.dish}”`,'Restaurant · Bombay Bites Kitchen (demo)');toast('Offer submitted (demo). Awaiting Ops review.')}close();return true},
+ review(f){const r=val(f,'reason');if(r.length<8)return fail('A reason of at least 8 characters is required.');const o=S.offers.find(x=>x.id===f.dataset.id);o.status=f.dataset.v==='approve'?'approved':'rejected';o.reason=r;audit(`${f.dataset.v==='approve'?'Approved':'Rejected'} ${M(o.m).name} offer on “${D(o.d).dish}”: ${r}`);close();toast(f.dataset.v==='approve'?'Offer approved. Launch when rules pass.':'Offer rejected; restaurant can see why.');return true},
+ cost(f){const c=+val(f,'cost'),it=ITEMS.find(x=>x.id===f.dataset.id);if(!(c>0&&c<it.price))return fail(`Food cost must be above ₹0 and below the price (${inr(it.price)}).`);S.costs[it.id]=c;close();toast('Food cost saved. Contribution updated.');return true},
+ decide(f){const n=val(f,'note');if(n.length<8)return fail('Add a short reviewer note.');const a=S.appeals.find(x=>x.id===f.dataset.id);a.status=f.elements.out.value;a.note=n;const inc=S.incidents.find(i=>i.id===a.inc);if(a.status==='Upheld'){inc.status='Resolved';inc.party=inc.mine?'Restaurant':inc.party;inc.cside='Not counted (appeal upheld)';inc.next='Appeal upheld; refund confirmed.';inc.hrs=inc.hrs??((Date.now()-a.t)/3600e3+2).toFixed(1)*1}else{inc.status='Resolved';inc.next='Appeal reviewed; original decision kept with explanation sent.';inc.hrs=inc.hrs??2.5}audit(`Appeal on ${a.inc}: ${a.status}. ${n}`);close();toast('Decision recorded.');return true}};
+function submitForm(f){if(!f)return;const fn=FORMS[f.dataset.form];if(fn&&fn(f))render()}
+document.addEventListener('submit',e=>{e.preventDefault();submitForm(e.target)});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const{act,id,v}=b.dataset;
+ switch(act){
+ case'role':go(NAV[v][0][0]);break;
+ case'close':close();break;
+ case'submit':submitForm($(`#modal form[data-form="${b.dataset.f}"]`));break;
+ case'notes':modal('About this demo',`<p style="margin-top:0">Campus Pulse is a front-end product simulation for a competition concept. Everything is local:</p><ul><li>No Swiggy APIs, live orders, payments, refunds, restaurant bidding or account actions.</li><li>All restaurants, students, orders and metrics are illustrative demo data.</li><li>Your changes are saved in this browser only (local storage) so all three roles share them. Use Reset to start over.</li><li>No black-box logic: every label, insight and flag comes from a fixed rule shown next to it.</li><li>Prices for Growth and Pro tiers are concept-test hypotheses, not Swiggy pricing.</li></ul><p><b>Try this flow:</b> as Student, create a craving → simulate classmates → switch to Restaurant and submit an offer → switch to Ops and approve, then launch → back to Student to confirm in Campus Drops.</p>`,`<button class="btn" data-act="close">Got it</button>`);break;
+ case'reset':modal('Reset demo data?','<p style="margin:0">This restores the original sample data for all three roles and clears your pledges, offers, baskets and appeals.</p>',`<button class="btn sec" data-act="close">Cancel</button><button class="btn danger" data-act="doreset">Reset demo</button>`);break;
+ case'doreset':{const r=S.route;S=seed();S.route=r;EX={q:'',cat:'',slot:'',st:''};close();render();toast('Demo data reset.');break}
+ case'pledge':{const d=D(id);if(d.mine){toast('You have already pledged for this.');break}d.mine=true;log(`Pledged for ${d.dish}, ${SLOTS[d.slot]}`);render();toast(pledges(d)>=d.min?'Pledged. Minimum reached!':`Pledged. ${d.min-pledges(d)} more to reach the minimum.`);break}
+ case'unpledge':{const d=D(id);d.mine=false;log(`Withdrew pledge for ${d.dish}`);render();toast('Pledge withdrawn. No charge was ever made.');break}
+ case'simjoin':{const d=D(id);d.others++;render();toast(`A classmate joined (demo). ${pledges(d)}/${d.min} pledged.`);break}
+ case'newcraving':modal('Create a craving',cravingForm(),`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="submit" data-f="craving">Create & pledge</button>`);break;
+ case'dropview':dropModal(S.offers.find(o=>o.id===id));break;
+ case'wprev':wgo(S.wi-1);break;case'wnext':wgo(S.wi+1);break;case'wgo':wgo(+b.dataset.i);break;
+ case'spend':S.showSpend=!S.showSpend;render();break;
+ case'caption':case'copycode':{const txt=act==='caption'?caption():`Join my Swiggy Mega Basket “${S.basket.name}” with code ${S.basket.code}. Cutoff 45 min before ${SLOTS[S.basket.slot]}.`;try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard.')}catch(err){if(act==='caption'){const t=$('#captxt');t.focus();t.select();toast('Clipboard blocked here: text selected, press Ctrl/Cmd+C.')}else modal('Invite text',`<textarea readonly style="width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px">${esc(txt)}</textarea><p class="small mute">Clipboard is blocked here; select and copy the text.</p>`,`<button class="btn" data-act="close">Done</button>`)}break}
+ case'bq':{const m=S.basket.parts[0];m.items[id]=Math.max(0,(m.items[id]||0)+ +b.dataset.d);if(!m.items[id])delete m.items[id];render();break}
+ case'simpart':{const s=SIMS.find(s=>!S.basket.parts.some(p=>p.name===s.name));const g=GROUPS[S.basket.g];const items={};Object.entries(s.items).forEach(([k,q])=>{const it=BITEMS.find(i=>i.id===k);if(g.m.includes(it.m))items[k]=q;else{const alt=BITEMS.find(i=>g.m.includes(i.m)&&!items[i.id]);items[alt.id]=q}});S.basket.parts.push({name:s.name,items});render();toast(`${s.name} joined with code ${S.basket.code} (demo).`);break}
+ case'bconfirm':S.basket.status='confirmed';log(`Confirmed Mega Basket ${S.basket.code}`);render();toast('Basket confirmed (demo). No payment taken.');break;
+ case'bcancel':modal('Cancel this basket?','<p style="margin:0">Everyone in the basket will be removed. Nothing was charged.</p>',`<button class="btn sec" data-act="close">Keep basket</button><button class="btn danger" data-act="bcancel2">Cancel basket</button>`);break;
+ case'bcancel2':log(`Cancelled basket ${S.basket.code}`);S.basket=null;close();render();toast('Basket cancelled.');break;
+ case'bdone':S.pastBaskets.unshift({code:S.basket.code,sub:S.basket.parts.reduce((s,p)=>s+Object.entries(p.items).reduce((a,[k,q])=>a+BITEMS.find(i=>i.id===k).price*q,0),0),people:S.basket.parts.length,status:'Confirmed (demo)'});S.basket=null;render();break;
+ case'appeal':appealModal(id);break;
+ case'msort':MP.dir=MP.sort===b.dataset.k?-MP.dir:-1;MP.sort=b.dataset.k;render();break;
+ case'addcost':{const it=ITEMS.find(x=>x.id===id);modal('Add food cost',`<p style="margin-top:0"><b>${esc(it.name)}</b> sells at ${inr(it.price)}. Enter your ingredient and packaging cost per order so contribution can be shown honestly.</p><form class="f" data-form="cost" data-id="${id}" novalidate><label>Food cost per order (₹)<input name="cost" type="number" min="1"></label><div class="err" id="ferr" role="alert"></div></form>`,`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="submit" data-f="cost">Save cost</button>`);break}
+ case'offer':offerModal(id,b.dataset.o);break;
+ case'withdraw':{const o=S.offers.find(x=>x.id===id);o.status='withdrawn';audit(`Bombay Bites Kitchen withdrew offer on “${D(o.d).dish}”`,'Restaurant · Bombay Bites Kitchen (demo)');render();toast('Offer withdrawn.');break}
+ case'plan':S.plan=v;render();toast(`${v[0].toUpperCase()+v.slice(1)} selected for the demo. No payment collected.`);break;
+ case'review':reviewModal(id,v);break;
+ case'launch':{const o=S.offers.find(x=>x.id===id);if(canLaunch(o).length)break;o.status='live';audit(`Launched Campus Drop: ${M(o.m).name}, “${D(o.d).dish}”, capacity ${o.cap}`);render();toast('Campus Drop launched. Students can confirm now.');break}
+ case'incident':incidentModal(id);break;
+ case'podtab':S.podSel=id;render();break;
+ case'podbuy':podBuy(id,b.dataset.s,false);break;
+ case'podpay':podBuy(id,b.dataset.s,true);break;
+ case'podnotify':{const k=id+b.dataset.s;S.notify=S.notify.includes(k)?S.notify.filter(x=>x!==k):[...S.notify,k];render();toast(S.notify.includes(k)?'We will notify you when it is restocked (demo).':'Notification removed.');break}
+ case'podrestock':{const p=P(id);const n=p.slots.filter(x=>x.stock<=2);n.forEach(x=>x.stock=x.cap);audit(`Restocked ${n.length} slot(s) at ${p.name}`);render();toast(`${p.name} restocked (demo).`);break}
+ case'podfix':{const p=P(id);p.temp={H:Math.max(p.temp.H,63),C:Math.min(p.temp.C,4)};audit(`Temperature fixed at ${p.name}: hot ${p.temp.H}°C, chilled ${p.temp.C}°C`);render();toast('Temperature logged as fixed (demo).');break}
+ case'decide':{const a=S.appeals.find(x=>x.id===id);modal('Record appeal decision',`<p style="margin-top:0"><b>${esc(a.inc)}</b>: “${esc(a.text)}”</p><form class="f" data-form="decide" data-id="${id}" novalidate><label>Outcome<select name="out"><option>Upheld</option><option>Not upheld</option></select></label><label>Reviewer note (sent to the person)<textarea name="note" maxlength="300" placeholder="Explain the decision in plain words"></textarea></label><div class="err" id="ferr" role="alert"></div></form>`,`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="submit" data-f="decide">Save decision</button>`);break}
+ }});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='exq'){EX.q=t.value;const p=t.selectionStart;render();const n=$('#exq');n.focus();n.setSelectionRange(p,p)}if(t.id==='mq'){MP.q=t.value;const p=t.selectionStart;render();const n=$('#mq');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{const t=e.target,map={excat:()=>EX.cat=t.value,exslot:()=>EX.slot=t.value,exst:()=>EX.st=t.value,range:()=>S.range=+t.value,mcat:()=>MP.cat=t.value,mshow:()=>MP.show=t.value,ctype:()=>CP.type=t.value,cstat:()=>CP.status=t.value,csort:()=>CP.sort=t.value,fparty:()=>FP.party=t.value,fstat:()=>FP.status=t.value,campus:()=>S.campus=t.value};if(map[t.id]){map[t.id]();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)close()});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.route){S.route=h;render(true)}});
+
+function start(d){S=load(d);const h=location.hash.slice(1);if(V[h])S.route=h;render()}
+start();
+}
+</script>
+</body>
+</html>
