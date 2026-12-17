@@ -1,71 +1,66 @@
-# Campus Pulse for Swiggy
+# Swiggy Campus Occasions
 
-A clickable product prototype for **Swiggy Food for Thought 2.0**. Campus Pulse is one campus layer that turns student cravings into orders restaurants can plan for.
+**Team Fooddiee** · Keshav Raj and Vansh Malik, Delhi Technological University · Swiggy Food for Thought 2.0
 
-> Concept prototype. All data is illustrative demo data. There is no connection to Swiggy systems, no real payments, refunds, orders or account actions.
+This is a clickable prototype of the product in our deck. **Swiggy Campus Occasions** is one place for college organisers to discover, compare and book catering for campus events. **Personal Wrapped: Campus Edition** gives every student a personal food story they can share.
+
+> Concept prototype. All data is illustrative demo data. Nothing connects to Swiggy systems, and no real payments, orders or account actions happen.
 
 ## Run it
 
-No build step and no install.
+You don't need to build or install anything. Open `index.html` in Chrome, Edge or Safari.
 
-1. Clone or download this repository.
-2. Open `index.html` in Chrome, Edge or Safari.
-
-To serve it locally instead:
+You can also serve it locally:
 
 ```bash
 python3 -m http.server 8000
-# open http://localhost:8000
+# then open http://localhost:8000
 ```
 
-Keep `assets/swiggy-logo.png` next to `index.html`, otherwise the logo will not show.
+Keep `assets/swiggy-logo.png` next to `index.html`, otherwise the logo won't show.
 
-## Roles
+## Demo in 2 minutes
 
-Switch roles from the top bar. All roles share one set of demo data, so an action in one role shows up in the others.
-
-| Role | What it shows |
-|---|---|
-| **Concept** | The idea in two minutes: problem, seven modules, the Masters' Union story behind Campus Pods, flywheel, revenue lines and pilot plan |
-| **Student** | Home with the anonymous Campus Pulse feed, Your Wrapped, Food Exchange, Campus Drops, Campus Pods, Mega Basket, My Activity with the FairPlay record |
-| **Restaurant** | Overview KPIs, Menu Performance (organic vs ad-driven sales), Demand & Offers, Campaign Performance, Growth Plan |
-| **Swiggy Ops** | Campus Overview, Demand & Drops (approve, reject, launch, audit trail), Pod Network, Merchant Health, FairPlay with appeals, Pilot Metrics |
-
-## The seven modules
-
-1. **Personal Wrapped**: a private, story-style recap of one student's year in food, with a shareable caption.
-2. **Campus Pulse feed**: what the campus orders in each time slot, shown as anonymous counts. Groups under 10 students are hidden.
-3. **Food Exchange & Campus Drops**: students pledge a dish, target price and time slot. Restaurants make offers. Once Ops approves and enough students have pledged, the offer goes live as a Campus Drop.
-4. **Mega Basket**: friends pool one order with an invite code, a basket minimum and a split delivery fee. Only one merchant, or a pre-approved pair, can be combined.
-5. **Campus Pods**: hot, chilled and shelf compartments on campus. Scan the QR, pay, and the door unlocks. Pods also work as lockers for Campus Drops.
-6. **Merchant Growth Intelligence**: an honest best-seller view that separates organic orders from ad-attributed orders. Profit is shown only for items whose food cost the restaurant has entered.
-7. **FairPlay**: a fair version of a return meter. Only misuse a reviewer has verified counts, every incident is attributed and explained, and people can appeal. There is never an automatic block.
-
-### Where Campus Pods came from
-
-On a visit to the Masters' Union campus, our team saw BigBasket's on-site storage units, with heating units and shelves stocked with their items. Students scanned a QR code, paid, and took what they wanted at any time. Each unit also acted as visible branding on campus. Campus Pods brings the same idea to Swiggy, stocked by Swiggy's restaurant partners.
-
-## Try this flow
-
-1. **Student → Food Exchange**: create a craving, then click *Simulate classmate* until it reaches its minimum.
-2. **Restaurant → Demand & Offers**: submit an offer on that card.
-3. **Swiggy Ops → Demand & Drops**: approve the offer with a reason, then launch the drop.
-4. **Student → Campus Drops**: confirm a demo order and pick a Pod locker for pickup.
-5. **Student → Campus Pods**: buy an item, simulate UPI payment and get the unlock code.
+1. **Concept**: the deck's story in order. It covers the growth frontier, why college matters, the problem, the product, Wrapped, the revenue engine and the pilot.
+2. **Student → Campus Occasions → Create event**: Hackathon 2026, 120 attendees, ₹150 per head.
+3. **Explore Packages**: compare two packages, open a digital quote and pay the 30% advance (demo).
+4. **Restaurant → Event Bookings**: view the booking as the restaurant that received it. Click *Confirm → Start preparing → Dispatch → Mark delivered*.
+5. **Student → Campus Occasions**: the tracker shows each step the restaurant took.
+6. **Student → Campus Wrapped**: swipe through the cards, then share to WhatsApp or copy the caption for an Instagram Story.
+7. **Swiggy Ops → Campus Occasions**: try the unit economics calculator. 100 attendees × ₹200 at a 6% take rate gives ₹1,200.
 
 Use **Reset** in the top bar to restore the original data.
 
-## How it is built
+## What's in the prototype
 
-- One self-contained `index.html` written in vanilla JavaScript, with no framework.
+### Core, from the deck
+
+| Area | Student organiser | Restaurant partner | Swiggy Ops |
+|---|---|---|---|
+| **Campus Occasions** | Create event, explore packages within the per-head budget, compare side by side, digital quote, advance booking, event tracking | Event bookings with headcount, time and venue days ahead; 7-day meal plan; create and edit bulk packages; update status | Bookings, GOV, illustrative commission, unit economics calculator, revenue model |
+| **Personal Wrapped: Campus Edition** | Midnight Explorer, flavour profile, peak hour, campus gems, comfort order, personality rule, WhatsApp and Instagram sharing | — | Viral share rate in Pilot Metrics |
+| **Pilot Metrics** | — | — | Event bookings, gross order value, contribution margin (shown as not measured), organiser retention, viral share rate |
+
+### Extensions, beyond the deck
+
+- **Campus Pods**: hot, chilled and shelf lockers on campus. Students scan, pay and pick up, 24×7. The idea came from the BigBasket storage units we saw at the Masters' Union campus.
+- **Food Exchange & Campus Drops**: students pledge a dish, a price and a time slot. Once enough students pledge, the order becomes a Campus Drop.
+- **Mega Basket**: friends pool one order with an invite code and split the fee.
+- **Honest best sellers**: restaurants see organic orders and ad-driven orders separately.
+- **FairPlay**: a fair return meter. Only verified misuse counts, and every case can be appealed.
+- **Campus Pulse feed**: anonymous counts of what each time slot orders. Groups under 10 students are hidden.
+
+## How it's built
+
+- A single `index.html` written in vanilla JavaScript, with no framework and no build step.
 - Icons come from [Lucide](https://lucide.dev), loaded from unpkg. The font is Plus Jakarta Sans from Google Fonts.
-- State is kept in a single store and saved in the browser's `localStorage` (key `campus-pulse-demo-v2`).
-- The main data objects are `demands`, `offers`, `orders`, `basket`, `pods`, `podOrders`, `incidents`, `appeals` and `audit`.
-- Every insight, label and flag comes from a fixed rule, and that rule is shown next to it in the interface.
+- One shared store for all roles, saved in `localStorage` under the key `campus-pulse-demo-v3`.
+- Main objects: `events`, `pkgs`, `demands`, `offers`, `orders`, `pods`, `incidents`, `appeals`, `audit`.
+- Every insight, label and flag comes from a fixed rule, and the rule is shown next to it.
 
-## What is simulated
+## What's simulated
 
-- Order history, merchant sales, campaigns, Pod stock and temperatures, and incidents are all seeded demo data.
-- Payments, the QR code, door unlocks, refunds and notifications are simulated, and nothing is charged.
-- The Growth (₹999/month) and Pro (₹2,499/month) prices are hypotheses for a willingness-to-pay test, not Swiggy pricing.
-- Incrementality, meaning how many orders ads truly added, is not measured. The dashboard reports only attributed orders.
+- Payments, advances, QR codes, Pod door unlocks and refunds are simulated. Nothing is charged.
+- The 6% take rate, the 30% advance, volume discounts (5% at 100+ people, 8% at 250+) and the Growth and Pro tier prices are assumptions to test. They are not Swiggy pricing.
+- The market figures on the Concept page are the ones cited in our deck: Q2 FY27 exchange filings, Swiggy Q2 FY27 reports and industry research CY2025–26.
+- Contribution margin is not calculated, because it needs real cost data.
