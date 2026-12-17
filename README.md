@@ -4,6 +4,8 @@
 
 This is a clickable prototype of the product in our deck. **Swiggy Campus Occasions** is one place for college organisers to discover, compare and book catering for campus events. **Personal Wrapped: Campus Edition** gives every student a personal food story they can share.
 
+**Pitch deck:** [docs/Team-Fooddiee-Swiggy-Food-for-Thought-2.0.pdf](docs/Team-Fooddiee-Swiggy-Food-for-Thought-2.0.pdf)
+
 > Concept prototype. All data is illustrative demo data. Nothing connects to Swiggy systems, and no real payments, orders or account actions happen.
 
 ## Run it
