@@ -261,7 +261,6 @@ details.how summary{cursor:pointer;font-weight:700;padding:8px 0}
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script>
 {
-/* ---------- constants & demo data (all illustrative) ---------- */
 const KEY='campus-pulse-demo-v3';
 const SLOTS=['6–7 PM','7–8 PM','8–9 PM','9–10 PM','11 PM–12 AM'];
 const CATS=['Biryani','Street snacks','North Indian','Chinese','Café & drinks','Desserts','Momos','South Indian'];
@@ -297,14 +296,13 @@ const SIMS=[{name:'Riya',items:{b2:1,b7:1}},{name:'Kabir',items:{b3:2,b6:1}},{na
 const PODITEMS={H:[['Veg dum biryani bowl','m2',129],['Paneer kathi roll','m1',139],['Masala Maggi cup','m3',79]],C:[['Cold coffee','m4',89],['Fresh fruit bowl','m4',69],['Mango lassi','m2',59]],A:[['Bun maska','m4',45],['Protein bar','m3',60],['Vada pav combo','m1',79]]};
 const COMP={H:['Hot compartment','flame','kept at 60°C or above'],C:['Chilled compartment','snowflake','kept at 5°C or below'],A:['Shelf compartment','package','room temperature']};
 function mkPod(id,name,campus,spot,st,sold,temp){const slots=[];let k=0;['H','C','A'].forEach(c=>PODITEMS[c].forEach(([n,m,pr],i)=>{slots.push({id:c+(i+1),c,item:n,m,price:pr,stock:st[k],cap:8,sold:sold[k]});k++}));return{id,name,campus,spot,temp,slots}}
-const PULSE={ // anonymised aggregates per slot, demo
+const PULSE={
  'North Campus':[['Cold coffee',34],['Paneer wrap',22],['Chole bhature',41],['Chicken biryani',57],['Maggi + cold coffee',88]],
  'South Campus':[['Samosa chaat',18],['Veg thali',8],['Momos',26],['Butter chicken bowl',31],['Brownie shake',6]]};
 const HEALTH=[
  {m:'m1',av:96.2,so:4,prep:97.8,miss:3,res:5.1},{m:'m2',av:98.4,so:1,prep:95.1,miss:5,res:7.9},
  {m:'m3',av:91.7,so:9,prep:98.6,miss:1,res:3.2},{m:'m4',av:99.1,so:0,prep:99.0,miss:2,res:4.4}];
 
-/* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
@@ -320,10 +318,8 @@ const LOGO=document.getElementById('logo')?.getAttribute('src')||'';
 const mark=(h=28)=>LOGO?`<img src="${LOGO}" alt="Swiggy" style="height:${h}px;width:auto;border-radius:${Math.round(h/5)}px;display:block">`:`<span style="width:${h}px;height:${h}px;border-radius:${Math.round(h/3.5)}px;background:#FC8019;display:grid;place-items:center"><svg viewBox="0 0 24 24" width="${h*.58}" height="${h*.58}" fill="none" stroke="#1B1E24" stroke-width="3" stroke-linecap="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>`;
 const DEMO=`<span class="demo-line">${ic('flask-conical')}Demo data</span>`;
 
-/* ---------- seeded merchant history (180 days) ---------- */
 const MD=(()=>{const r=rng(11),out=[];for(let i=179;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const w=d.getDay();const f=(w===0||w===6?.8:1)*(1+.12*Math.sin(i/8))*(1+(179-i)/179*.18);const it=ITEMS.map(x=>{const o=Math.max(0,Math.round(x.base*f*(.75+.5*r())));return{o,a:Math.round(o*x.ad*(.8+.4*r()))}});const u=it.reduce((s,x)=>s+x.o,0);out.push({d,it,orders:Math.round(u/(1.22+.12*r())),rep:.36+.1*r(),fail:Math.round(u*.035*r())})}return out})();
 
-/* ---------- seeded student year (Wrapped) ---------- */
 const WR=(()=>{const r=rng(7);const R=[
  ['Midnight Maggi Co.','Street snacks',['Cheese Maggi','Masala Maggi','Peri-peri fries'],30],['Bombay Bites Kitchen','Mumbai street food',['Paneer kathi roll','Vada pav combo','Cheese pav bhaji'],22],
  ['Tandoor Tales','North Indian',['Chole bhature','Butter chicken bowl','Dal makhani rice'],16],['Biryani Junction','Biryani',['Hyderabadi chicken biryani','Veg dum biryani'],13],
@@ -343,7 +339,6 @@ function wrapStats(){const c=(k)=>{const t={};WR.forEach(o=>t[o[k]]=(t[o[k]]||0)
  const label=(rules.find(x=>x[2])||['Balanced Regular'])[0];
  return{peakT:fmt(pk),lateT:fmt(lk),examLate,n:WR.length,dishes,rests,cuis,comfort:[comfort[0],comfort[1].size,[...comfort[1]]],B,late,bestDay:DW[dw.indexOf(Math.max(...dw))],bestMonth:MN[mo.indexOf(Math.max(...mo))],spend,rules,label,peak:B.slice().sort((a,b)=>b[1]-a[1])[0][0]}}
 
-/* ---------- state ---------- */
 function seed(){const now=Date.now(),h=3600e3;return{v:3,pkgs:[
   {id:'k1',m:'m4',name:'Samosa & chai high tea',price:120,min:30,max:300,rating:4.5,veg:true,items:'2 samosas, masala chai, cookies',types:['society','workshop','department'],icon:'coffee',color:'#B4521E',active:true},
   {id:'k2',m:'m1',name:'Kathi roll box',price:160,min:40,max:250,rating:4.6,veg:false,items:'2 kathi rolls (veg or chicken), fries, cold drink',types:['hackathon','fest','birthday','society'],icon:'sandwich',color:'#C75A00',active:true},
@@ -395,7 +390,6 @@ let S;
 function load(d){if(d&&d.v===3)return d;try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.v===3)return x}catch(e){}return seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
-/* ---------- derived ---------- */
 const pledges=d=>d.others+(d.mine?1:0);
 const offersOf=d=>S.offers.filter(o=>o.d===d.id);
 const D=id=>S.demands.find(d=>d.id===id);
@@ -408,7 +402,6 @@ function canLaunch(o){const d=D(o.d);const why=[];if(o.status!=='approved')why.p
 function audit(msg,who='Ops · You (demo)'){S.audit.unshift({t:Date.now(),who,msg})}
 function log(msg){S.log.unshift({t:Date.now(),msg})}
 
-/* ---------- shell ---------- */
 const NAV={concept:[['x-concept','The concept','presentation']],student:[['s-home','Home','house'],['s-occasions','Campus Occasions','calendar-heart'],['s-packages','Explore Packages','utensils-crossed'],['s-wrapped','Campus Wrapped','sparkles'],['s-exchange','Food Exchange','hand-coins'],['s-drops','Campus Drops','package-open'],['s-pods','Campus Pods','box'],['s-basket','Mega Basket','shopping-basket'],['s-activity','My Activity','list-checks']],
  partner:[['p-overview','Overview','layout-dashboard'],['p-events','Event Bookings','calendar-check'],['p-menu','Menu Performance','utensils'],['p-demand','Demand & Offers','inbox'],['p-campaigns','Campaign Performance','megaphone'],['p-plan','Growth Plan','gem']],
  ops:[['o-occasions','Campus Occasions','calendar-heart'],['o-campus','Campus Overview','map'],['o-drops','Demand & Drops','gavel'],['o-pods','Pod Network','server'],['o-health','Merchant Health','activity'],['o-fairplay','FairPlay','scale'],['o-pilot','Pilot Metrics','target']]};
@@ -429,7 +422,6 @@ function close(){$('#modal').hidden=true;$('#modal').innerHTML=''}
 const ph=(t,p,right='')=>`<div class="ph"><div><h1>${t}</h1>${p?`<p>${p}</p>`:''}</div><div class="row">${right}</div></div>`;
 const empty=(i,t)=>`<div class="empty">${ic(i)}<div>${t}</div></div>`;
 
-/* ---------- STUDENT ---------- */
 const V={};
 function demandCard(d,opt={}){const p=pledges(d),st=dStatus(d),os=offersOf(d).filter(o=>!['withdrawn','rejected'].includes(o.status));const hasOrder=S.orders.some(r=>offersOf(d).some(o=>o.id===r.o));
  const live=os.find(o=>o.status==='live');
@@ -530,7 +522,6 @@ V['s-activity']=()=>{const my=S.demands.filter(d=>d.mine);const inc=S.incidents.
 
 function appealModal(id){const i=S.incidents.find(x=>x.id===id);modal('Submit evidence or appeal',`<p style="margin-top:0"><b>${esc(i.id)}</b>: ${esc(i.title)}</p><form class="f" data-form="appeal" data-id="${id}" novalidate><label>Type of evidence<select name="type"><option>Photo of item received</option><option>Order bill / packaging label</option><option>Chat with restaurant or rider</option><option>Other explanation</option></select></label><label>What happened<textarea name="text" maxlength="400" placeholder="Describe what you received and why you think the decision should change"></textarea></label><div class="err" id="ferr" role="alert"></div><p class="note" style="margin:0">${ic('user-check')}A person reviews every appeal. File upload is not simulated in this demo.</p></form>`,`<button class="btn sec" data-act="close">Cancel</button><button class="btn" data-act="submit" data-f="appeal">Submit appeal</button>`)}
 
-/* ---------- PARTNER ---------- */
 function agg(range,off=0){const ds=MD.slice(180-range-off,180-off);const it=ITEMS.map((x,k)=>{const o=ds.reduce((s,d)=>s+d.it[k].o,0),a=ds.reduce((s,d)=>s+d.it[k].a,0);const cost=S.costs[x.id]??x.cost;return{...x,cost,o,a,org:o-a,sales:o*x.price,contrib:cost==null?null:(x.price-cost)*o}});const units=it.reduce((s,x)=>s+x.o,0);const orders=ds.reduce((s,d)=>s+d.orders,0);const sales=it.reduce((s,x)=>s+x.sales,0);const rep=ds.reduce((s,d)=>s+d.rep*d.orders,0)/orders;const fail=ds.reduce((s,d)=>s+d.fail,0);return{ds,it,units,orders,sales,aov:sales/orders,rep,rel:1-fail/orders}}
 const delta=(a,b,inv)=>{const c=(a-b)/b;const good=inv?c<0:c>=0;return`<div class="d ${good?'up':'down'}">${c>=0?'▲':'▼'} ${pct(Math.abs(c),1)} vs previous ${S.range} days</div>`};
 const rangeSel=()=>`<select id="range" aria-label="Date range" style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:42px;font-size:15px">${[7,30,90].map(n=>`<option value="${n}" ${S.range===n?'selected':''}>Last ${n} days</option>`).join('')}</select>`;
@@ -587,7 +578,6 @@ V['p-plan']=()=>{const P=[['basic','Basic','Included','Always free for partners'
  `<div class="plans">${P.map(p=>`<div class="card plan ${S.plan===p[0]?'sel':''}"><div class="row between"><h3 style="margin:0;font-size:20px">${p[1]}</h3>${S.plan===p[0]?'<span class="pill or">Current (demo)</span>':''}</div><div><div class="price">${p[2]}</div><div class="small mute">${p[3]}</div></div><ul>${p[4].map(f=>`<li>${f}</li>`).join('')}</ul><button class="btn ${S.plan===p[0]?'sec':''}" data-act="plan" data-v="${p[0]}" ${S.plan===p[0]?'disabled':''}>${S.plan===p[0]?'Selected':'Select '+p[1]}</button></div>`).join('')}</div>
  <div class="card" style="margin-top:16px"><h3>${ic('wallet')}Why this is extra revenue, not a new fee on students</h3><p style="margin:0">The dashboard is built from orders Swiggy already processes. Restaurants that see which items sell organically can cut wasted ad spend, and pay a subscription for that clarity. It sits beside today's commission and ads model rather than replacing it.</p><p class="note">${ic('info')}No payment is collected. Prices are hypotheses for a willingness-to-pay test, not Swiggy pricing.</p></div>`};
 
-/* ---------- OPS ---------- */
 V['o-campus']=()=>{const ds=S.demands.filter(d=>d.campus===S.campus);const act=ds.filter(d=>d.exp>=0);const cats=[...new Set(ds.map(d=>d.cat))];const cell=(c,s)=>ds.filter(d=>d.cat===c&&d.slot===s).reduce((a,d)=>a+pledges(d),0);const mx=Math.max(1,...cats.flatMap(c=>SLOTS.map((_,s)=>cell(c,s))));
  const launched=ds.filter(d=>offersOf(d).some(o=>['live','soldout','expired'].includes(o.status)));const parts=new Set(S.offers.filter(o=>ds.some(d=>d.id===o.d)&&o.status!=='withdrawn').map(o=>o.m));
  return ph(`${esc(S.campus)} overview`,'Aggregated demand only. No student names, no individual histories.')+
@@ -626,7 +616,6 @@ V['o-pilot']=()=>{const bk=S.events.filter(e=>e.pkg);const gov=bk.reduce((s,e)=>
  <div class="card" style="margin-top:16px"><h3>${ic('shield-check')}Three validation tracks</h3><div class="steps">${[['Organiser validation','Events created → booked; time from create to book'],['Restaurant validation','Package pricing, response time to confirm'],['Personal Wrapped','Views, completion, shares per student']].map(s=>`<div><b>${s[0]}</b><span class="small mute">${s[1]}</span></div>`).join('')}</div></div>
  <div class="card" style="margin-top:16px"><h3>${ic('route')}Four-stage roadmap</h3><div class="steps">${[['Discover','Interview student clubs and restaurant partners'],['Pilot','Launch the MVP on a few campuses'],['Measure','Track the five metrics above'],['Scale','Expand campus reach once the model is proven']].map((s,i)=>`<div style="border-color:${i<2?'#FC8019':'var(--line)'}"><b>${s[0]}</b><span class="small mute">${s[1]}</span></div>`).join('')}</div></div><p class="note">${ic('info')}All figures are simulated from demo data, not survey results or forecasts.</p>`};
 
-/* ---------- CAMPUS PODS ---------- */
 const P=id=>S.pods.find(p=>p.id===id);
 function podSvg(p){const L=LOGO?`<rect x="22" y="18" width="46" height="46" rx="10" fill="#fff"/><image href="${LOGO}" x="22" y="18" width="46" height="46"/>`:`<rect x="22" y="18" width="46" height="46" rx="10" fill="#1B1E24"/><path d="M30 41h7l4-10 6 20 4-10h7" stroke="#FC8019" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
  const row=(c,y,glass,glow)=>p.slots.filter(x=>x.c===c).map((x,i)=>{const X=26+i*72;return`<rect x="${X}" y="${y}" width="64" height="62" rx="8" fill="${glass}"/><rect x="${X+4}" y="${y+4}" width="56" height="54" rx="6" fill="${glow}" opacity="${x.stock?'.28':'.06'}"/><text x="${X+8}" y="${y+18}" font-size="11" font-weight="800" fill="#fff">${x.id}</text><text x="${X+8}" y="${y+52}" font-size="10" fill="#fff" opacity=".85">${x.stock?x.stock+' left':'empty'}</text><rect x="${X+56}" y="${y+26}" width="3" height="12" rx="1.5" fill="#fff" opacity=".7"/>`}).join('');
@@ -662,8 +651,6 @@ V['o-pods']=()=>{const ps=S.pods.filter(p=>p.campus===S.campus);const all=ps.fla
  <div class="row" style="margin-top:12px"><button class="btn sm" data-act="podrestock" data-id="${p.id}" ${low.length?'':'disabled'}>${ic('refresh-cw')}Restock ${low.length} low slot${low.length===1?'':'s'}</button>${t.length?`<button class="btn sm sec" data-act="podfix" data-id="${p.id}">${ic('thermometer')}Log temperature fixed</button>`:''}</div></div>`}).join('')||`<div class="card">${empty('box','No pods on this campus.')}</div>`}</div>
  <p class="note">${ic('info')}Rules: low stock = 2 or fewer; hot must stay at 60°C or above and chilled at 5°C or below. Readings are demo values, not live sensors.</p>`};
 
-/* ---------- CONCEPT ---------- */
-/* ---------- CAMPUS OCCASIONS ---------- */
 const ETYPES={fest:['College fest','party-popper'],society:['Society meeting','users'],workshop:['Workshop or seminar','presentation'],birthday:['Birthday','cake'],hackathon:['Competition or hackathon','trophy'],department:['Department gathering','building-2']};
 const STAGES=['Booked · awaiting kitchen','Confirmed by kitchen','Kitchen preparing','En route to venue','Delivered'];
 const ADV=.3;const dpct=n=>n>=250?.08:n>=100?.05:0;
@@ -757,7 +744,6 @@ V['x-concept']=()=>{const pod=S.pods[0];
  <div class="card" style="margin-top:16px"><div class="row between"><h3 style="margin:0">${ic('target')}Key success metrics</h3><a class="btn link" href="#o-pilot">Open the scorecard ${ic('arrow-right')}</a></div><div class="flow" style="margin-top:10px">${['Event bookings','Gross order value','Contribution margin','Organiser retention','Viral share rate'].map(x=>`<span>${x}</span>`).join('')}</div></div>
  <p class="note" style="margin-top:18px">${ic('info')}Mutual value: students get reliable food, restaurants grow bulk revenue, Swiggy captures new occasions. All prototype data is illustrative.</p>`};
 
-/* ---------- events ---------- */
 const val=(f,n)=>f.elements[n]?.value?.trim();
 function fail(msg){const e=$('#ferr');if(e)e.textContent=msg;return false}
 const FORMS={
